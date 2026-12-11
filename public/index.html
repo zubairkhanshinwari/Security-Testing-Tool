@@ -4,66 +4,359 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SecureAssess Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy: #0b1f3a;
-      --accent: #1f6feb;
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --line: #dbe3ef;
-      --text: #0f172a;
-      --muted: #64748b;
-      --ok: #059669;
+      --ink: #10233f;
+      --ink-soft: #243b57;
+      --teal: #0f766e;
+      --teal-deep: #0b5f59;
+      --teal-soft: #ccfbf1;
+      --sand: #f3eee6;
+      --paper: #faf8f5;
+      --line: #d9e0ea;
+      --muted: #5b6b7c;
+      --ok: #047857;
       --warn: #9a3412;
+      --danger: #b91c1c;
+      --shadow: 0 18px 50px rgba(16, 35, 63, 0.08);
+      --radius: 18px;
+      --font-display: "Syne", "Avenir Next", sans-serif;
+      --font-body: "Manrope", "Segoe UI", sans-serif;
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      font-family: var(--font-body);
+      color: var(--ink);
       background:
-        radial-gradient(1200px 500px at 10% -10%, #dbeafe 0%, transparent 55%),
-        radial-gradient(900px 400px at 100% 0%, #e2e8f0 0%, transparent 50%),
-        var(--bg);
-      color: var(--text);
+        radial-gradient(900px 480px at 8% -8%, rgba(15, 118, 110, 0.14), transparent 55%),
+        radial-gradient(700px 420px at 92% 4%, rgba(36, 59, 87, 0.1), transparent 50%),
+        linear-gradient(180deg, #eef3f7 0%, var(--paper) 38%, var(--sand) 100%);
       min-height: 100vh;
+      line-height: 1.5;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        linear-gradient(rgba(16, 35, 63, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 35, 63, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(180deg, #000 0%, transparent 78%);
+      animation: gridDrift 28s linear infinite;
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0, 0 0; }
+      to { background-position: 48px 24px, 24px 48px; }
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0.2; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(250, 248, 245, 0.82);
+      border-bottom: 1px solid rgba(217, 224, 234, 0.8);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-mark {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .brand-mark span { color: var(--teal); }
+    .top-link {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .top-link:hover { background: rgba(15, 118, 110, 0.08); color: var(--teal-deep); }
+
     .hero {
-      background: linear-gradient(145deg, #0b1f3a, #12355b 60%, #1e4976);
-      color: #fff;
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
-      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      color: #f7fafc;
+      background:
+        linear-gradient(125deg, #0d1b2e 0%, #14324f 48%, #0f4c47 100%);
+      min-height: min(78vh, 640px);
+      display: flex;
+      align-items: center;
     }
-    .hero h1 { margin: 0 0 8px; font-size: 1.7rem; }
-    .hero p { margin: 0; opacity: 0.9; line-height: 1.5; }
-    .badge {
-      display: inline-block; margin-top: 14px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 999px; padding: 4px 10px; font-size: 12px;
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -20% auto auto 45%;
+      width: min(70vw, 720px);
+      height: min(70vw, 720px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.22), transparent 68%);
+      animation: softPulse 7s ease-in-out infinite;
+      z-index: -1;
     }
-    .card {
-      background: var(--card);
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(13, 27, 46, 0.55) 0%, rgba(13, 27, 46, 0.2) 55%, transparent 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cpath fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='1' d='M0 80h160M80 0v160'/%3E%3C/svg%3E");
+      z-index: -1;
+    }
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 22px 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 36px;
+      align-items: center;
+      animation: riseIn 0.65s ease-out;
+    }
+    .hero-copy { min-width: 0; color: #f8fafc; }
+    .hero-visual {
+      position: relative;
+      min-height: 280px;
+      border-radius: 22px;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
+        rgba(8, 20, 34, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .hero-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scan-ring {
+      transform-origin: 160px 150px;
+      animation: orbit 14s linear infinite;
+    }
+    @keyframes orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hero-brand {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin: 0 0 18px;
+      color: #ffffff;
+    }
+    .hero-brand em {
+      font-style: normal;
+      color: #5eead4;
+    }
+    .hero h2 {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      max-width: 18ch;
+      line-height: 1.15;
+      color: #f8fafc;
+    }
+    .hero-lead {
+      margin: 0;
+      max-width: 38rem;
+      font-size: 1.05rem;
+      color: rgba(248, 250, 252, 0.9);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: #5eead4;
+      color: #042f2e;
+      box-shadow: 0 10px 28px rgba(45, 212, 191, 0.28);
+    }
+    .btn-primary:hover { background: #99f6e4; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px 72px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: -34px 0 28px;
+    }
+    .trust-item {
+      background: rgba(250, 248, 245, 0.92);
       border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
     }
+    .trust-item strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .trust-item span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .workspace {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      backdrop-filter: blur(8px);
+    }
+    .workspace-intro {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .workspace-intro h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .workspace-intro p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 42rem;
+    }
+
+    .section {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .section:first-of-type {
+      border-top: 0;
+      padding-top: 8px;
+    }
+    .section-title {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .section-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
     label.field {
-      display: block; font-size: 13px; font-weight: 600;
-      color: var(--navy); margin: 14px 0 6px;
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 14px 0 6px;
+      letter-spacing: 0.01em;
     }
-    input[type="text"], input[type="url"], input[type="password"], select {
-      width: 100%; border: 1px solid var(--line); border-radius: 10px;
-      padding: 11px 12px; font-size: 14px; outline: none; background: #fff;
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      font-family: var(--font-body);
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31,111,235,0.15); }
+    textarea {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.86rem;
+      resize: vertical;
+      min-height: 84px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
     .password-field { position: relative; }
-    .password-field input {
-      padding-right: 44px;
-    }
+    .password-field input { padding-right: 46px; }
     .password-toggle {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
       width: 34px; height: 34px; margin: 0; padding: 0;
@@ -71,223 +364,423 @@
       color: var(--muted); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
     }
-    .password-toggle:hover { color: var(--navy); background: #f1f5f9; }
+    .password-toggle:hover { color: var(--ink); background: #f1f5f9; }
     .password-toggle:focus-visible {
-      outline: none; color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(31,111,235,0.15);
+      outline: none; color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
     }
     .password-toggle svg { width: 18px; height: 18px; display: block; }
+
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .hint { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
     .auth-box {
-      margin-top: 8px; padding: 12px; border-radius: 10px;
-      background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12px; color: #1e3a8a;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+      border: 1px solid #99f6e4;
+      font-size: 0.84rem;
+      color: #115e59;
     }
     .check-auth {
-      display: flex; gap: 10px; align-items: flex-start;
-      margin-top: 16px; padding: 12px; border-radius: 10px;
-      background: #fff7ed; border: 1px solid #fdba74; color: var(--warn); font-size: 13px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: var(--warn);
+      font-size: 0.88rem;
     }
-    .check-auth input { margin-top: 3px; }
+    .check-auth input { margin-top: 3px; accent-color: var(--teal); }
+
     .sec-head {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; margin-top: 18px; flex-wrap: wrap;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .sec-head h3 { margin: 0; color: var(--navy); font-size: 15px; }
     .sec-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .sec-actions button {
-      width: auto; margin: 0; padding: 7px 10px; font-size: 12px;
-      background: #e2e8f0; color: var(--navy);
+      width: auto;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 0;
+      border-radius: 10px;
+      background: #e8eef5;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: var(--font-body);
     }
-    .sec-actions button.primary { background: var(--accent); color: #fff; }
+    .sec-actions button.primary {
+      background: var(--teal);
+      color: #fff;
+    }
+    .sec-actions button:hover { filter: brightness(0.97); }
+
     .types {
-      margin-top: 10px; max-height: 340px; overflow: auto;
-      border: 1px solid var(--line); border-radius: 12px; padding: 8px;
-      background: #f8fafc;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px;
+      background: #f7fafc;
     }
     .type-item {
-      display: grid; grid-template-columns: 22px 1fr; gap: 8px;
-      padding: 8px 8px; border-radius: 8px;
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 8px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
     }
     .type-item:hover { background: #fff; }
     .type-item.recommended { background: #ecfdf5; }
-    .type-item.is-checked:not(.recommended) { background: #eff6ff; border: 1px solid #bfdbfe; }
-    .type-item .name { font-weight: 650; font-size: 13px; color: var(--navy); }
-    .type-item .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .type-item .tag {
-      display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700;
-      color: #065f46; background: #d1fae5; border-radius: 999px; padding: 1px 6px;
+    .type-item.is-checked:not(.recommended) {
+      background: #f0fdfa;
+      border-color: #99f6e4;
     }
-    .type-item .tag.avail { color: #1e3a8a; background: #dbeafe; }
+    .type-item .name { font-weight: 700; font-size: 0.88rem; color: var(--ink); }
+    .type-item .desc { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .type-item .tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5;
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+    .type-item .tag.avail { color: #0f766e; background: #ccfbf1; }
     .type-item .tag.unavail { color: #475569; background: #e2e8f0; }
     .type-item.unavailable { opacity: 0.75; }
     .group-title {
-      font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
-      color: var(--muted); font-weight: 700; margin: 10px 8px 4px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+      margin: 12px 8px 4px;
     }
+
     button#startBtn {
-      margin-top: 18px; width: 100%; border: 0; border-radius: 12px;
-      padding: 13px 16px; background: var(--accent); color: #fff;
-      font-size: 15px; font-weight: 700; cursor: pointer;
+      margin-top: 20px;
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 18px;
+      background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: var(--font-body);
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(15, 118, 110, 0.28);
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button#startBtn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
     .status, .result, .error {
-      margin-top: 14px; border-radius: 12px; padding: 14px; display: none;
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 16px;
+      display: none;
     }
     .status.show, .result.show, .error.show { display: block; }
     .status { border: 1px solid var(--line); background: #f8fafc; }
-    .status .stage { font-weight: 700; color: var(--navy); }
-    .status .msg { color: var(--muted); margin-top: 4px; font-size: 14px; }
+    .status .stage {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+    .status .msg { color: var(--muted); margin-top: 4px; font-size: 0.92rem; }
     .result { border: 1px solid #a7f3d0; background: #ecfdf5; }
     .result a {
-      display: inline-block; margin: 8px 10px 0 0; padding: 8px 12px;
-      border-radius: 8px; background: var(--navy); color: #fff;
-      text-decoration: none; font-size: 13px; font-weight: 600;
+      display: inline-block;
+      margin: 8px 10px 0 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
     .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-    .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
-    .kpi b { display: block; font-size: 18px; color: var(--navy); }
-    .kpi span { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    footer { margin-top: 18px; color: var(--muted); font-size: 12px; text-align: center; }
-    @media (max-width: 700px) {
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .kpi b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+    .kpi span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .trust-strip { grid-template-columns: 1fr; margin-top: -24px; }
       .row, .kpis { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .hero-inner {
+        grid-template-columns: 1fr;
+        padding: 56px 20px 48px;
+      }
+      .hero-visual { min-height: 200px; max-width: 420px; }
+      .workspace { padding: 20px 16px; border-radius: 18px; }
+      .hero h2 { max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
 <body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="/">Secure<span>Assess</span></a>
+      <a class="top-link" href="/dashboard.html">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="SecureAssess introduction">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-brand">Secure<em>Assess</em></p>
+        <h2>Authorized web security, made clear.</h2>
+        <p class="hero-lead">
+          Run non-destructive assessments with plugin-based checks, OWASP/CWE/CVSS mapping,
+          optional login, and reports your team can act on.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#assessment">Start assessment</a>
+          <a class="btn btn-ghost" href="/dashboard.html">Open dashboard</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5eead4" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.35"/>
+            </linearGradient>
+          </defs>
+          <circle class="scan-ring" cx="160" cy="150" r="98" fill="none" stroke="rgba(94,234,212,0.28)" stroke-width="1.5" stroke-dasharray="8 10"/>
+          <circle cx="160" cy="150" r="72" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+          <circle cx="160" cy="150" r="46" fill="rgba(15,118,110,0.22)" stroke="#5eead4" stroke-width="1.5"/>
+          <path d="M132 150h56M160 122v56" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
+          <rect x="48" y="42" width="110" height="14" rx="7" fill="url(#g1)" opacity="0.55"/>
+          <rect x="48" y="66" width="78" height="10" rx="5" fill="rgba(255,255,255,0.18)"/>
+          <rect x="198" y="210" width="74" height="10" rx="5" fill="rgba(94,234,212,0.35)"/>
+          <rect x="198" y="228" width="52" height="10" rx="5" fill="rgba(255,255,255,0.16)"/>
+          <text x="56" y="250" fill="rgba(248,250,252,0.55)" font-family="Manrope,sans-serif" font-size="11">OWASP · CWE · CVSS</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
   <div class="wrap">
-    <div class="hero">
-      <h1>SecureAssess Platform</h1>
-      <p>
-        Enterprise authorized security assessment — plugin-based modules, OWASP/CWE/CVSS mapping,
-        optional login, and multi-format reports (HTML, PDF, JSON, SARIF, CSV, JUnit).
-      </p>
-      <div class="badge">Authorized only · Non-destructive · Plugin architecture · <a href="/dashboard.html" style="color:#fff">Open Dashboard</a></div>
+    <div class="trust-strip" aria-label="Platform principles">
+      <div class="trust-item">
+        <strong>Authorized only</strong>
+        <span>Built for systems you own or have written permission to test.</span>
+      </div>
+      <div class="trust-item">
+        <strong>Non-destructive</strong>
+        <span>Safe probes by default — no DoS or destructive exploit paths.</span>
+      </div>
+      <div class="trust-item">
+        <strong>Evidence-backed</strong>
+        <span>HTML, PDF, JSON, SARIF, CSV, and JUnit outputs for teams and CI.</span>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="workspace" id="assessment">
+      <div class="workspace-intro">
+        <div>
+          <h3>New assessment</h3>
+          <p>Tell us the target, choose a scan depth, and select the security checks you want to run.</p>
+        </div>
+      </div>
+
       <form id="scanForm">
-        <label class="field" for="targetUrl">Target URL *</label>
-        <input id="targetUrl" type="url" placeholder="https://dev.example.com/" required />
+        <div class="section">
+          <h4 class="section-title">1. Target</h4>
+          <p class="section-desc">Where should SecureAssess look, and how should this run be labeled?</p>
 
-        <div class="row">
-          <div>
-            <label class="field" for="projectName">Project Name</label>
-            <input id="projectName" type="text" value="Web Security Assessment" />
-          </div>
-          <div>
-            <label class="field" for="environment">Environment</label>
-            <select id="environment">
-              <option>Development</option>
-              <option>Staging</option>
-              <option>QA</option>
-              <option>Production (authorized only)</option>
-            </select>
-          </div>
-        </div>
+          <label class="field" for="targetUrl">Target URL *</label>
+          <input id="targetUrl" type="url" placeholder="https://dev.example.com/" required />
 
-        <div class="row">
-          <div>
-            <label class="field" for="scanProfile">Scan profile</label>
-            <select id="scanProfile">
-              <option value="quick">Quick — smoke / CI (~2–4 min)</option>
-              <option value="standard" selected>Standard — balanced (~4–10 min)</option>
-              <option value="deep">Deep — broader crawl (~15–35 min)</option>
-              <option value="openapi">OpenAPI-first — API-heavy apps (~8–25 min)</option>
-              <option value="focused">Focused — your routes / OpenAPI (~3–12 min)</option>
-            </select>
-            <p class="hint" id="profileHint">
-              Caps keep scans usable. Deep is slower and still may miss obscure routes — add Focus routes for critical areas.
-            </p>
-          </div>
-          <div>
-            <label class="field" for="openApiUrl">OpenAPI / Swagger URL (optional)</label>
-            <input id="openApiUrl" type="url" placeholder="https://dev.example.com/openapi.json" />
-            <p class="hint">Parsed into the attack surface (respects profile path caps).</p>
-          </div>
-        </div>
-
-        <label class="field" for="focusEndpoints">Focus routes (optional)</label>
-        <textarea id="focusEndpoints" rows="3" placeholder="/api/users&#10;/admin/settings&#10;https://dev.example.com/api/orders/1" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px;font-family:Consolas,monospace;resize:vertical"></textarea>
-        <p class="hint">
-          One path or URL per line (or comma-separated). Seeded into discovery and prioritized for probes.
-          Use with <strong>Focused</strong> profile to spend time on these instead of a wide crawl.
-        </p>
-
-        <div class="row">
-          <div>
-            <label class="field" for="testerName">Tester Name</label>
-            <input id="testerName" type="text" value="Security Assessment Tool" />
-          </div>
-          <div>
-            <label class="field" for="username">Account A — username / email (optional)</label>
-            <input id="username" type="text" placeholder="account-a@example.com" autocomplete="username" />
-          </div>
-        </div>
-
-        <label class="field" for="password">Account A — password (optional)</label>
-        <div class="password-field">
-          <input id="password" type="password" placeholder="Session for authenticated probes (Account A)" autocomplete="current-password" />
-          <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password" title="Show password" aria-pressed="false">
-            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>
-          </button>
-        </div>
-        <div class="row">
-          <div>
-            <label class="field" for="username2">Account B — username / email (optional, IDOR)</label>
-            <input id="username2" type="text" placeholder="account-b@example.com" autocomplete="off" />
-          </div>
-          <div>
-            <label class="field" for="password2">Account B — password (optional)</label>
-            <div class="password-field">
-              <input id="password2" type="password" placeholder="Cross-user BOLA confirmation (Account B)" autocomplete="off" />
+          <div class="row">
+            <div>
+              <label class="field" for="projectName">Project Name</label>
+              <input id="projectName" type="text" value="Web Security Assessment" />
+            </div>
+            <div>
+              <label class="field" for="environment">Environment</label>
+              <select id="environment">
+                <option>Development</option>
+                <option>Staging</option>
+                <option>QA</option>
+                <option>Production (authorized only)</option>
+              </select>
             </div>
           </div>
         </div>
-        <div class="auth-box">
-          <strong>Account A</strong> authenticates the primary crawl and probes — the scan reports
-          <em>session ready</em> only after token/cookie/post-login proof (not just a form submit).
-          Add <strong>Account B</strong> (same role preferred) to confirm IDOR/BOLA.
-          If login fails or session is not ready, authenticated API coverage is limited and the report will warn you.
+
+        <div class="section">
+          <h4 class="section-title">2. Scope &amp; depth</h4>
+          <p class="section-desc">Pick a profile that matches your time budget. Add OpenAPI or focus routes when you know the high-value paths.</p>
+
+          <div class="row">
+            <div>
+              <label class="field" for="scanProfile">Scan profile</label>
+              <select id="scanProfile">
+                <option value="quick">Quick — smoke / CI (~2–4 min)</option>
+                <option value="standard" selected>Standard — balanced (~4–10 min)</option>
+                <option value="deep">Deep — broader crawl (~15–35 min)</option>
+                <option value="openapi">OpenAPI-first — API-heavy apps (~8–25 min)</option>
+                <option value="focused">Focused — your routes / OpenAPI (~3–12 min)</option>
+              </select>
+              <p class="hint" id="profileHint">
+                Caps keep scans usable. Deep is slower and still may miss obscure routes — add Focus routes for critical areas.
+              </p>
+            </div>
+            <div>
+              <label class="field" for="openApiUrl">OpenAPI / Swagger URL (optional)</label>
+              <input id="openApiUrl" type="url" placeholder="https://dev.example.com/openapi.json" />
+              <p class="hint">Parsed into the attack surface (respects profile path caps).</p>
+            </div>
+          </div>
+
+          <label class="field" for="focusEndpoints">Focus routes (optional)</label>
+          <textarea id="focusEndpoints" rows="3" placeholder="/api/users&#10;/admin/settings&#10;https://dev.example.com/api/orders/1"></textarea>
+          <p class="hint">
+            One path or URL per line (or comma-separated). Seeded into discovery and prioritized for probes.
+            Use with <strong>Focused</strong> profile to spend time on these instead of a wide crawl.
+          </p>
         </div>
 
-        <div class="sec-head">
-          <h3>Type of Security Testing</h3>
-          <div class="sec-actions">
-            <button type="button" id="btnRecommended" class="primary">Select recommended</button>
-            <button type="button" id="btnAvailable">Select available scanners</button>
-            <button type="button" id="btnAll">Select all catalog</button>
-            <button type="button" id="btnNone">Clear</button>
+        <div class="section">
+          <h4 class="section-title">3. Access (optional)</h4>
+          <p class="section-desc">Add credentials when you need authenticated coverage. Account B helps confirm IDOR/BOLA.</p>
+
+          <div class="row">
+            <div>
+              <label class="field" for="testerName">Tester Name</label>
+              <input id="testerName" type="text" value="Security Assessment Tool" />
+            </div>
+            <div>
+              <label class="field" for="username">Account A — username / email</label>
+              <input id="username" type="text" placeholder="account-a@example.com" autocomplete="username" />
+            </div>
+          </div>
+
+          <label class="field" for="password">Account A — password</label>
+          <div class="password-field">
+            <input id="password" type="password" placeholder="Session for authenticated probes (Account A)" autocomplete="current-password" />
+            <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password" title="Show password" aria-pressed="false">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="row">
+            <div>
+              <label class="field" for="username2">Account B — username / email (IDOR)</label>
+              <input id="username2" type="text" placeholder="account-b@example.com" autocomplete="off" />
+            </div>
+            <div>
+              <label class="field" for="password2">Account B — password</label>
+              <div class="password-field">
+                <input id="password2" type="password" placeholder="Cross-user BOLA confirmation (Account B)" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+          <div class="auth-box">
+            <strong>Account A</strong> authenticates the primary crawl and probes — the scan reports
+            <em>session ready</em> only after token/cookie/post-login proof (not just a form submit).
+            Add <strong>Account B</strong> (same role preferred) to confirm IDOR/BOLA.
+            If login fails or session is not ready, authenticated API coverage is limited and the report will warn you.
           </div>
         </div>
-        <p class="hint">
-          <strong>Available scanner</strong> = deep plugin or surface check exists.
-          <strong>No scanner yet</strong> = catalog label only (not deeply probed).
-          Prefer <em>Select available scanners</em>; “Select all catalog” overpromises if you assume full coverage.
-        </p>
-        <p class="hint" id="selectedCount" style="font-weight:700;color:var(--navy)">0 of 0 security types selected</p>
-        <div id="typesBox" class="types">Loading security testing types…</div>
 
-        <div class="check-auth">
-          <input id="authorized" type="checkbox" required />
-          <label for="authorized" style="margin:0;font-weight:500;color:inherit">
-            I own this target or have written authorization to perform security testing.
-            I understand probes are non-destructive but may generate application errors/logs.
-          </label>
+        <div class="section">
+          <div class="sec-head">
+            <div>
+              <h4 class="section-title" style="margin:0">4. Security checks</h4>
+              <p class="section-desc" style="margin:6px 0 0">Choose recommended checks, all available scanners, or a custom set.</p>
+            </div>
+            <div class="sec-actions">
+              <button type="button" id="btnRecommended" class="primary">Select recommended</button>
+              <button type="button" id="btnAvailable">Select available scanners</button>
+              <button type="button" id="btnAll">Select all catalog</button>
+              <button type="button" id="btnNone">Clear</button>
+            </div>
+          </div>
+          <p class="hint">
+            <strong>Available scanner</strong> = deep plugin or surface check exists.
+            <strong>No scanner yet</strong> = catalog label only (not deeply probed).
+            Prefer <em>Select available scanners</em>; “Select all catalog” overpromises if you assume full coverage.
+          </p>
+          <p class="hint" id="selectedCount" style="font-weight:700;color:var(--ink)">0 of 0 security types selected</p>
+          <div id="typesBox" class="types">Loading security testing types…</div>
         </div>
 
-        <div class="check-auth" style="margin-top:10px">
-          <input id="incremental" type="checkbox" />
-          <label for="incremental" style="margin:0;font-weight:500;color:inherit">
-            Incremental scan — reuse project baseline; prioritize new endpoints and previously confirmed issues.
-          </label>
-        </div>
+        <div class="section">
+          <h4 class="section-title">5. Authorization</h4>
+          <p class="section-desc">Confirm you may test this target before the assessment starts.</p>
 
-        <button id="startBtn" type="submit">Start Assessment &amp; Generate Report</button>
+          <div class="check-auth">
+            <input id="authorized" type="checkbox" required />
+            <label for="authorized" style="margin:0;font-weight:500;color:inherit">
+              I own this target or have written authorization to perform security testing.
+              I understand probes are non-destructive but may generate application errors/logs.
+            </label>
+          </div>
+
+          <div class="check-auth" style="margin-top:10px;background:#f8fafc;border-color:var(--line);color:var(--ink-soft)">
+            <input id="incremental" type="checkbox" />
+            <label for="incremental" style="margin:0;font-weight:500;color:inherit">
+              Incremental scan — reuse project baseline; prioritize new endpoints and previously confirmed issues.
+            </label>
+          </div>
+
+          <button id="startBtn" type="submit">Start Assessment &amp; Generate Report</button>
+        </div>
       </form>
 
       <div id="statusBox" class="status">
@@ -442,7 +935,6 @@
       for (const t of types) {
         (groups[t.group] ||= []).push(t);
       }
-      // Default checked state only used when there is no saved selection
       const saved = preferredIds || loadPersistedSelection();
       const useSaved = Array.isArray(saved) && saved.length > 0;
       const savedSet = useSaved ? new Set(saved) : null;
@@ -549,7 +1041,6 @@
         [];
       document.getElementById('kpiTypes').textContent =
         job.meta?.securityTypesCount || usedTypes.length || '—';
-      // Keep the user's actual selection (e.g. Select all), do not reset to recommended
       if (usedTypes.length) applySelection(usedTypes);
       authorizedEl.checked = true;
       const files = job.files || {};
@@ -605,7 +1096,6 @@
         setTypeControlsDisabled(true);
         pollTimer = setTimeout(() => poll(jobId), 1500);
       } catch (err) {
-        // Network blip — keep trying; server scan continues
         pollTimer = setTimeout(() => poll(jobId), 2500);
       }
     }
