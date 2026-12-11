@@ -1,0 +1,14 @@
+{
+  "id": "tech-disclosure",
+  "name": "Technology & Banner Disclosure",
+  "version": "1.0.0",
+  "description": "Passive detection of Server/X-Powered-By and other unnecessary headers that disclose server, framework, CDN, or WAF identity.",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["info_disclosure", "security_misconfig", "sensitive_data", "owasp_top10"],
+  "owasp": ["A05:2021-Security Misconfiguration"],
+  "cwe": ["CWE-200", "CWE-693"],
+  "modes": ["passive"],
+  "tags": ["fingerprint", "banner", "headers", "passive", "safe"]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "host-header",
+  "name": "Host Header Injection",
+  "version": "1.0.0",
+  "description": "Safe Host header injection checks: poisoned Host/X-Forwarded-Host reflection in redirects and body without destructive side effects.",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["security_misconfig", "info_disclosure", "owasp_top10"],
+  "owasp": ["A05:2021-Security Misconfiguration"],
+  "cwe": ["CWE-644", "CWE-20"],
+  "modes": ["active-safe"],
+  "tags": ["host-header", "injection", "safe"]
+}

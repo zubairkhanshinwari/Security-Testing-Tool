@@ -2,7 +2,7 @@
   "id": "info-disclosure",
   "name": "Information Disclosure",
   "version": "2.0.0",
-  "description": "Checks for exposed .env, source maps, directory listing, and security.txt presence.",
+  "description": "Checks for exposed .env, VCS metadata, backups, source maps, debug endpoints, robots/policy files, and directory listings.",
   "category": "Config",
   "enabledByDefault": true,
   "recommended": true,

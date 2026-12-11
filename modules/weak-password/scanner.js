@@ -103,6 +103,7 @@ function createPlugin(manifest) {
             field: f.name,
             issue: min == null ? 'missing minlength' : `weak minlength=${min}`,
             formAction: f.formAction,
+            hard: true,
           });
         }
         if (!f.pattern) {
@@ -110,17 +111,25 @@ function createPlugin(manifest) {
             field: f.name,
             issue: 'no complexity pattern attribute',
             formAction: f.formAction,
+            hard: false,
           });
         }
-        if (!f.autocomplete || /off/i.test(String(f.autocomplete))) {
-          // autocomplete=off on password is mixed advice; flag missing new-password/current-password hints on signup-like forms
-          if (/sign|regist|create/i.test(`${f.formAction} ${f.formId || ''}`)) {
-            issues.push({
-              field: f.name,
-              issue: 'signup password missing autocomplete=new-password hint',
-              formAction: f.formAction,
-            });
-          }
+        const ac = String(f.autocomplete || '').toLowerCase();
+        // Browsers default to allowing autocomplete when attribute is absent or "on"
+        if (!ac || ac === 'on') {
+          issues.push({
+            field: f.name,
+            issue: "autocomplete not disabled for password field",
+            formAction: f.formAction,
+            hard: true,
+          });
+        } else if (/off/i.test(ac) && /sign|regist|create/i.test(`${f.formAction} ${f.formId || ''}`)) {
+          issues.push({
+            field: f.name,
+            issue: 'signup password missing autocomplete=new-password hint',
+            formAction: f.formAction,
+            hard: false,
+          });
         }
       }
 
@@ -133,10 +142,9 @@ function createPlugin(manifest) {
         return true;
       });
 
-      // Only missing minlength / very weak minlength count as issues (pattern alone is soft)
-      const hard = unique.filter((i) => /minlength/i.test(i.issue));
+      const hard = unique.filter((i) => i.hard);
       const issueFound = hard.length > 0;
-      const severity = issueFound ? 'Low' : 'Informational';
+      const severity = issueFound ? 'Medium' : 'Informational';
 
       return [
         {
@@ -145,11 +153,11 @@ function createPlugin(manifest) {
             ? `Weak password policy signals (${hard.length})`
             : 'Password fields expose basic policy attributes',
           description: issueFound
-            ? `Password inputs lack a strong client-side length policy: ${hard
+            ? `Password inputs show weak client-side policy signals: ${hard
                 .slice(0, 6)
                 .map((i) => `${i.field}: ${i.issue}`)
                 .join('; ')}. Server-side policy must still be verified — this is a safe form-signal check only (no credential stuffing).`
-            : `Reviewed ${fields.length} password field(s); minlength ≥ 8 present where checked. Server-side enforcement was not proven.`,
+            : `Reviewed ${fields.length} password field(s); minlength ≥ 8 and autocomplete hints look present where checked. Server-side enforcement was not proven.`,
           severity,
           confidence: issueFound ? 'Possible' : 'Informational',
           cvss: issueFound ? cvssFor('weak-password', severity) : null,
@@ -167,10 +175,10 @@ function createPlugin(manifest) {
           ],
           http: [],
           impact: issueFound
-            ? 'Weak password rules make credential stuffing and account takeover easier against customer/agent accounts.'
+            ? 'Weak password rules and browser autocomplete on password fields increase credential stuffing and shared-device account takeover risk.'
             : 'None',
           remediation:
-            'Enforce password length/complexity server-side (min 12+ recommended), rate-limit failures, and align HTML minlength/pattern with backend rules. Never rely on client-only checks.',
+            'Enforce password length/complexity server-side (min 12+ recommended), rate-limit failures, set autocomplete=\"current-password\" / \"new-password\" (or off where policy requires), and align HTML minlength/pattern with backend rules.',
           references: [
             'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html',
             'https://cwe.mitre.org/data/definitions/521.html',
@@ -179,7 +187,7 @@ function createPlugin(manifest) {
           issueFound,
           testMode: 'passive',
           module: 'Weak Password Policy',
-          techniques: ['Password policy review', 'Form attribute inspection'],
+          techniques: ['Password policy review', 'Form attribute inspection', 'Autocomplete review'],
         },
       ];
     },

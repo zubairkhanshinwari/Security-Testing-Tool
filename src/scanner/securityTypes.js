@@ -35,7 +35,7 @@ const SECURITY_TYPES = [
   { id: 'http_headers', name: 'HTTP Header Security', description: 'Verify security headers.', example: 'Missing CSP or HSTS', recommended: true, group: 'Config' },
   { id: 'cors', name: 'CORS Misconfiguration', description: 'Test cross-origin resource sharing.', example: 'Access-Control-Allow-Origin: *', recommended: true, group: 'Config' },
   { id: 'info_disclosure', name: 'Information Disclosure', description: 'Exposed secrets or debug information.', example: '.env accessible', recommended: true, group: 'Config' },
-  { id: 'crypto', name: 'Cryptographic Testing', description: 'Encryption algorithms and key management.', example: 'MD5 password hashing', recommended: false, group: 'Config' },
+  { id: 'crypto', name: 'Cryptographic / TLS Testing', description: 'TLS configuration, certificates, and weak crypto signals.', example: 'SHA-1 cipher / expired cert', recommended: true, group: 'Config' },
 
   { id: 'open_redirect', name: 'Open Redirect', description: 'Redirect users to malicious sites.', example: 'redirect=https://evil.com', recommended: true, group: 'Other' },
   { id: 'clickjacking', name: 'Clickjacking', description: 'Detect missing X-Frame-Options / CSP frame-ancestors (UI redressing).', example: 'Page embeddable in iframe', recommended: true, group: 'Other' },
@@ -76,6 +76,9 @@ function expandSecurityTypes(selected = []) {
       'xss',
       'csrf',
       'clickjacking',
+      'crypto',
+      'cookie_security',
+      'session_mgmt',
     ].forEach((id) => set.add(id));
   }
   return [...set];

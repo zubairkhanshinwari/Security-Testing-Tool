@@ -5,7 +5,18 @@ import { describe, expect, it } from 'vitest';
 const root = path.join(__dirname, '..', 'modules');
 
 describe('new safe plugins', () => {
-  for (const id of ['weak-password', 'file-upload', 'rate-limiting']) {
+  for (const id of [
+    'weak-password',
+    'file-upload',
+    'rate-limiting',
+    'tech-disclosure',
+    'tls-config',
+    'http-methods',
+    'email-harvest',
+    'host-header',
+    'client-cookie-refs',
+    'query-body-confusion',
+  ]) {
     it(`${id} has manifest + createPlugin`, async () => {
       const dir = path.join(root, id);
       const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));

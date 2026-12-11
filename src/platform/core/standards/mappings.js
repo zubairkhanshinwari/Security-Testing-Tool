@@ -188,6 +188,70 @@ const STANDARD_LIBRARY = {
       severity: 'Medium',
     },
   },
+  'tech-disclosure': {
+    cwe: ['CWE-200', 'CWE-693'],
+    owaspTop10: ['A05:2021-Security Misconfiguration'],
+    mitreAttack: ['T1592'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 5.3,
+      severity: 'Medium',
+    },
+  },
+  'tls-config': {
+    cwe: ['CWE-326', 'CWE-295', 'CWE-327'],
+    owaspTop10: ['A02:2021-Cryptographic Failures'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 8.2,
+      severity: 'High',
+    },
+  },
+  'http-methods': {
+    cwe: ['CWE-749', 'CWE-16'],
+    owaspTop10: ['A05:2021-Security Misconfiguration'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 5.3,
+      severity: 'Medium',
+    },
+  },
+  'email-harvest': {
+    cwe: ['CWE-200', 'CWE-359'],
+    owaspTop10: ['A01:2021-Broken Access Control'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 5.3,
+      severity: 'Medium',
+    },
+  },
+  'host-header': {
+    cwe: ['CWE-644', 'CWE-20'],
+    owaspTop10: ['A05:2021-Security Misconfiguration'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N',
+      score: 6.9,
+      severity: 'Medium',
+    },
+  },
+  'client-cookie-refs': {
+    cwe: ['CWE-1004', 'CWE-565'],
+    owaspTop10: ['A05:2021-Security Misconfiguration'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 5.3,
+      severity: 'Medium',
+    },
+  },
+  'query-body-confusion': {
+    cwe: ['CWE-20', 'CWE-235'],
+    owaspTop10: ['A05:2021-Security Misconfiguration'],
+    defaultCvss: {
+      vector: 'CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N',
+      score: 5.3,
+      severity: 'Medium',
+    },
+  },
 };
 
 function mappingsFor(key) {

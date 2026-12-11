@@ -1,0 +1,14 @@
+{
+  "id": "tls-config",
+  "name": "TLS / SSL Configuration",
+  "version": "1.0.0",
+  "description": "Safe TLS checks: certificate validity, protocol version, and weak cipher signals (e.g. SHA-1) for HTTPS targets.",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["crypto", "sensitive_data", "security_misconfig", "owasp_top10"],
+  "owasp": ["A02:2021-Cryptographic Failures"],
+  "cwe": ["CWE-326", "CWE-295", "CWE-327"],
+  "modes": ["passive"],
+  "tags": ["tls", "ssl", "crypto", "passive", "safe"]
+}

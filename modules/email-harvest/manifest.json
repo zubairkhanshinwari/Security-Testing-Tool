@@ -1,0 +1,14 @@
+{
+  "id": "email-harvest",
+  "name": "Email / PII Harvesting",
+  "version": "1.0.0",
+  "description": "Passive scan of page and response bodies for exposed email addresses and common PII patterns.",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["info_disclosure", "sensitive_data", "owasp_top10"],
+  "owasp": ["A01:2021-Broken Access Control", "A04:2021-Insecure Design"],
+  "cwe": ["CWE-200", "CWE-359"],
+  "modes": ["passive"],
+  "tags": ["email", "pii", "passive", "safe"]
+}

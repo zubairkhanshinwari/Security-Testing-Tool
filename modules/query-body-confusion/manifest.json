@@ -1,0 +1,14 @@
+{
+  "id": "query-body-confusion",
+  "name": "Body Parameters in Query",
+  "version": "1.0.0",
+  "description": "Safe check for POST/body field names that are also accepted via query string (parameter pollution / mass-assignment signal).",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["security_misconfig", "api_security", "owasp_top10"],
+  "owasp": ["A05:2021-Security Misconfiguration"],
+  "cwe": ["CWE-20", "CWE-235"],
+  "modes": ["active-safe"],
+  "tags": ["hpp", "query", "mass-assignment", "safe"]
+}

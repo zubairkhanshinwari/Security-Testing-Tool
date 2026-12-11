@@ -1,0 +1,14 @@
+{
+  "id": "http-methods",
+  "name": "HTTP Method Security",
+  "version": "1.0.0",
+  "description": "Safe HTTP method review: OPTIONS Allow enumeration and detection of dangerous methods such as TRACE.",
+  "category": "Config",
+  "enabledByDefault": true,
+  "recommended": true,
+  "securityTypeIds": ["security_misconfig", "http_headers", "owasp_top10"],
+  "owasp": ["A05:2021-Security Misconfiguration"],
+  "cwe": ["CWE-749", "CWE-16"],
+  "modes": ["passive", "active-safe"],
+  "tags": ["http-methods", "trace", "options", "safe"]
+}
