@@ -26,10 +26,10 @@ jobs:
     name: Unit tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
       - name: Install
         run: npm ci
@@ -60,10 +60,10 @@ jobs:
     # Optional secrets: SECUREASSESS_TARGET_URL, SECUREASSESS_USERNAME/PASSWORD, USERNAME2/PASSWORD2.
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target_url != '') || vars.SECUREASSESS_TARGET_URL != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
       - name: Install
         run: npm ci
@@ -123,7 +123,7 @@ jobs:
           sarif_file: ${{ steps.arts.outputs.sarif }}
       - name: Upload report artifacts
         if: steps.target.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: secureassess-reports
           path: reports/
