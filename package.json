@@ -17,7 +17,7 @@
     "typecheck": "tsc -p tsconfig.build.json --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "build:run": "npm run build && npm start",
-    "postinstall": "npx playwright install chromium"
+    "postinstall": "node scripts/install-playwright.js"
   },
   "keywords": [
     "security",
@@ -33,7 +33,7 @@
   "type": "commonjs",
   "dependencies": {
     "express": "^4.21.2",
-    "playwright": "^1.51.0"
+    "playwright": "^1.66.0"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
