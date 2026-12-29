@@ -7,6 +7,10 @@ import { JobController } from '../engines/jobs/JobController';
 import { validateTargetUrl } from '../core/safety/targetPolicy';
 import { runPreflight } from '../core/safety/preflight';
 import { redactSecrets } from '../core/safety/redact';
+import { RepoStore } from '../../repository-scanner/core/RepoStore';
+import { RepositoryScanEngine } from '../../repository-scanner/engines/RepositoryScanEngine';
+import { SastReportingEngine } from '../../repository-scanner/reporting/SastReportingEngine';
+import { registerSastRoutes } from '../../repository-scanner/api/registerSastRoutes';
 
 const nodeRequire = createRequire(__filename);
 
@@ -21,20 +25,28 @@ async function main() {
   const apiKeyRequired = process.env.SECUREASSESS_API_KEY || '';
 
   fs.mkdirSync(REPORTS, { recursive: true });
+  app.use('/api/sast/github/webhook', express.raw({ type: '*/*', limit: '2mb' }));
   app.use(express.json({ limit: '2mb' }));
   app.use(express.static(path.join(root, 'public')));
   app.use('/reports', express.static(REPORTS));
 
+  const sastStore = new RepoStore(path.join(root, 'data', 'sast'), logger.child('sast-store'));
+  const sastJobs = new JobController(Math.max(1, Math.min(2, maxConcurrent)));
+  const sastReporting = new SastReportingEngine(REPORTS);
+  const sastEngine = new RepositoryScanEngine(sastStore, sastJobs, sastReporting, logger.child('sast'), root);
+
   // Optional API key for enterprise deployments (backward compatible when unset)
   app.use('/api', (req, res, next) => {
     if (!apiKeyRequired) return next();
-    if (req.path === '/health' || req.path === '/openapi.json') return next();
+    if (req.path === '/health' || req.path === '/openapi.json' || req.path === '/sast/github/webhook' || req.path === '/sast/github/callback') return next();
     const key = req.header('x-api-key') || '';
     if (key !== apiKeyRequired) {
       return res.status(401).json({ error: 'Invalid or missing x-api-key' });
     }
     return next();
   });
+
+  registerSastRoutes(app, { store: sastStore, jobs: sastJobs, engine: sastEngine, logger: logger.child('sast-api'), port: PORT });
 
   function isHttpUrl(value: string) {
     try {
@@ -86,6 +98,7 @@ async function main() {
       tool: config.app.name,
       version: config.app.version,
       platform: 'SecureAssess',
+      modules: ['dast', 'sast'],
       plugins: pluginManager.list().map((p) => p.manifest.id),
       jobs: {
         running: jobs.runningJobs().length,
@@ -407,6 +420,7 @@ async function main() {
     console.log(`  Open UI:        http://localhost:${PORT}`);
     console.log(`  OpenAPI:        http://localhost:${PORT}/api/openapi.json`);
     console.log(`  Dashboard API:  http://localhost:${PORT}/api/projects`);
+    console.log(`  SAST module:    http://localhost:${PORT}/sast.html`);
     console.log(`  Plugins:        ${pluginManager.list().length} loaded`);
     console.log(`  Max concurrent: ${maxConcurrent}`);
     console.log(`  Reports:        ${REPORTS}`);

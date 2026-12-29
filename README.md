@@ -42,6 +42,7 @@
 **SecureAssess** is an enterprise-oriented web application security assessment platform:
 
 - **DAST engine** — assesses web applications and APIs using browser automation (Playwright), HTTP probing, and a plugin-based security module system.
+- **SAST module** — repository security and code quality scanning (`/sast.html`). See [docs/sast.md](./docs/sast.md).
 
 ### Why it exists
 

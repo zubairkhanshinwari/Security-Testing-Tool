@@ -11,6 +11,8 @@ data/projects/*
 !data/projects/.gitkeep
 data/scans/*
 !data/scans/.gitkeep
+data/sast/*
+!data/sast/.gitkeep
 SQL-Injection-Assessment-Report.*
 *-Assessment-Report.*
 

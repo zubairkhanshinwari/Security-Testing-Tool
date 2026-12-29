@@ -61,8 +61,8 @@
     }
 
     @keyframes riseIn {
-      from { opacity: 0.2; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     @keyframes softPulse {
@@ -74,9 +74,10 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(250, 248, 245, 0.82);
-      border-bottom: 1px solid rgba(217, 224, 234, 0.8);
+      backdrop-filter: blur(16px);
+      background: rgba(250, 248, 245, 0.9);
+      border-bottom: 1px solid rgba(217, 224, 234, 0.9);
+      box-shadow: 0 8px 24px rgba(16, 35, 63, 0.04);
     }
     .topbar-inner {
       max-width: 1120px;
@@ -106,6 +107,41 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
     .top-link:hover { background: rgba(15, 118, 110, 0.08); color: var(--teal-deep); }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .tool-switch {
+      display: inline-flex;
+      padding: 4px;
+      gap: 4px;
+      border-radius: 12px;
+      background: #e8eef5;
+      border: 1px solid var(--line);
+    }
+    .tool-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tool-btn:hover { color: var(--teal-deep); background: rgba(255,255,255,0.7); }
+    .tool-btn.active {
+      background: var(--teal);
+      color: #fff;
+    }
+    .tool-btn.active:hover { color: #fff; background: var(--teal-deep); }
 
     .hero {
       position: relative;
@@ -114,7 +150,7 @@
       color: #f7fafc;
       background:
         linear-gradient(125deg, #0d1b2e 0%, #14324f 48%, #0f4c47 100%);
-      min-height: min(78vh, 640px);
+      min-height: min(68vh, 580px);
       display: flex;
       align-items: center;
     }
@@ -141,23 +177,35 @@
     .hero-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 72px 22px 64px;
+      padding: 64px 22px 72px;
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 36px;
+      grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+      gap: 40px;
       align-items: center;
-      animation: riseIn 0.65s ease-out;
+      animation: riseIn 0.55s ease-out;
     }
-    .hero-copy { min-width: 0; color: #f8fafc; }
+    .hero-copy {
+      min-width: 0;
+      position: relative;
+      z-index: 2;
+      color: #f8fafc;
+    }
     .hero-visual {
       position: relative;
-      min-height: 280px;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      justify-self: end;
+      aspect-ratio: 320 / 300;
+      min-height: 0;
       border-radius: 22px;
       background:
         linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02)),
         rgba(8, 20, 34, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.14);
       overflow: hidden;
+      isolation: isolate;
+      contain: paint;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     }
     .hero-visual svg {
@@ -166,7 +214,8 @@
       display: block;
     }
     .scan-ring {
-      transform-origin: 160px 150px;
+      transform-box: fill-box;
+      transform-origin: center;
       animation: orbit 14s linear infinite;
     }
     @keyframes orbit {
@@ -175,31 +224,33 @@
     }
     .hero-brand {
       font-family: var(--font-display);
-      font-size: clamp(2.6rem, 7vw, 4.6rem);
+      font-size: clamp(1.9rem, 4.4vw, 3.35rem);
       font-weight: 800;
       letter-spacing: -0.04em;
-      line-height: 0.95;
-      margin: 0 0 18px;
+      line-height: 1.02;
+      margin: 0 0 16px;
       color: #ffffff;
+      max-width: 100%;
     }
     .hero-brand em {
       font-style: normal;
       color: #5eead4;
     }
     .hero h2 {
-      margin: 0 0 14px;
+      margin: 0 0 12px;
       font-family: var(--font-display);
-      font-size: clamp(1.25rem, 2.6vw, 1.85rem);
+      font-size: clamp(1.2rem, 2.4vw, 1.7rem);
       font-weight: 700;
       letter-spacing: -0.02em;
       max-width: 18ch;
-      line-height: 1.15;
+      line-height: 1.2;
       color: #f8fafc;
     }
     .hero-lead {
       margin: 0;
-      max-width: 38rem;
-      font-size: 1.05rem;
+      max-width: 36rem;
+      font-size: 1.02rem;
+      line-height: 1.6;
       color: rgba(248, 250, 252, 0.9);
     }
     .hero-actions {
@@ -248,8 +299,10 @@
     .trust-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: -34px 0 28px;
+      gap: 12px;
+      margin: -28px 0 28px;
+      position: relative;
+      z-index: 3;
     }
     .trust-item {
       background: rgba(250, 248, 245, 0.92);
@@ -270,8 +323,67 @@
       color: var(--muted);
     }
 
+    .assess-shell {
+      display: grid;
+      grid-template-columns: 228px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .home-nav {
+      position: sticky;
+      top: 84px;
+      background: linear-gradient(180deg, #10233f 0%, #14324f 100%);
+      color: #e8eef5;
+      border-radius: 20px;
+      padding: 18px 14px;
+      box-shadow: var(--shadow);
+    }
+    .home-nav-kicker {
+      margin: 0 8px 12px;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #99f6e4;
+      font-weight: 800;
+    }
+    .home-nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: rgba(248, 250, 252, 0.82);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 10px;
+      border-radius: 12px;
+      margin-bottom: 4px;
+    }
+    .home-nav a span {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.08);
+      font-size: 0.72rem;
+      color: #99f6e4;
+      flex: 0 0 auto;
+    }
+    .home-nav a:hover,
+    .home-nav a.active {
+      background: rgba(94, 234, 212, 0.14);
+      color: #fff;
+    }
+    .home-nav a.active span { background: #0f766e; color: #fff; }
+    .home-nav-note {
+      margin: 14px 8px 0;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: rgba(226, 232, 240, 0.7);
+    }
     .workspace {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--line);
       border-radius: 24px;
       box-shadow: var(--shadow);
@@ -425,7 +537,7 @@
 
     .types {
       margin-top: 10px;
-      max-height: 360px;
+      max-height: 420px;
       overflow: auto;
       border: 1px solid var(--line);
       border-radius: 14px;
@@ -497,6 +609,64 @@
     }
     .status.show, .result.show, .error.show { display: block; }
     .status { border: 1px solid var(--line); background: #f8fafc; }
+    .status.loading {
+      border-color: #99f6e4;
+      background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 100%);
+    }
+    .status-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .status-copy { flex: 1; min-width: 0; }
+    .status-spinner {
+      display: none;
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 50%;
+      border: 2.5px solid #99f6e4;
+      border-top-color: var(--teal);
+      flex: 0 0 auto;
+      animation: spin 0.8s linear infinite;
+    }
+    .status.loading .status-spinner { display: block; }
+    .status-pct {
+      display: none;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--teal-deep);
+      white-space: nowrap;
+    }
+    .status.loading .status-pct { display: block; }
+    .progress-track {
+      display: none;
+      margin-top: 12px;
+      height: 8px;
+      border-radius: 999px;
+      background: #dbe7ee;
+      overflow: hidden;
+    }
+    .status.loading .progress-track { display: block; }
+    .progress-bar {
+      height: 100%;
+      width: 8%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), #2dd4bf);
+      transition: width 0.35s ease;
+    }
+    .progress-bar.indeterminate {
+      width: 36%;
+      animation: progressSlide 1.25s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes progressSlide {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(280%); }
+    }
     .status .stage {
       font-family: var(--font-display);
       font-weight: 700;
@@ -546,17 +716,34 @@
       text-align: center;
     }
 
-    @media (max-width: 800px) {
-      .trust-strip { grid-template-columns: 1fr; margin-top: -24px; }
+    @media (max-width: 1000px) {
+      .trust-strip { grid-template-columns: 1fr; margin-top: -20px; }
       .row, .kpis { grid-template-columns: 1fr; }
       .hero { min-height: auto; }
+      .hero h2 { max-width: none; }
       .hero-inner {
         grid-template-columns: 1fr;
-        padding: 56px 20px 48px;
+        padding: 40px 20px 48px;
+        gap: 28px;
       }
-      .hero-visual { min-height: 200px; max-width: 420px; }
+      .hero-visual {
+        justify-self: stretch;
+        max-width: 520px;
+      }
+      .hero-brand { font-size: clamp(1.7rem, 7.2vw, 2.6rem); }
       .workspace { padding: 20px 16px; border-radius: 18px; }
-      .hero h2 { max-width: none; }
+      .topbar-inner { flex-wrap: wrap; }
+      .tool-btn { font-size: 0.76rem; padding: 7px 10px; }
+      .assess-shell { grid-template-columns: 1fr; }
+      .home-nav {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 12px;
+      }
+      .home-nav-kicker, .home-nav-note { width: 100%; margin: 0 4px 6px; }
+      .home-nav a { margin: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -571,7 +758,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand-mark" href="/">Secure<span>Assess</span></a>
-      <a class="top-link" href="/dashboard.html">Dashboard</a>
+      <div class="topbar-actions">
+        <nav class="tool-switch" aria-label="SecureAssess tools">
+          <a class="tool-btn active" href="/" aria-current="page">SecureAssess</a>
+          <a class="tool-btn" href="/sast.html">SAST Scanner</a>
+        </nav>
+        <a class="top-link" href="/dashboard.html">Dashboard</a>
+      </div>
     </div>
   </header>
 
@@ -597,7 +790,9 @@
               <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.35"/>
             </linearGradient>
           </defs>
-          <circle class="scan-ring" cx="160" cy="150" r="98" fill="none" stroke="rgba(94,234,212,0.28)" stroke-width="1.5" stroke-dasharray="8 10"/>
+          <g class="scan-ring">
+            <circle cx="160" cy="150" r="98" fill="none" stroke="rgba(94,234,212,0.28)" stroke-width="1.5" stroke-dasharray="8 10"/>
+          </g>
           <circle cx="160" cy="150" r="72" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
           <circle cx="160" cy="150" r="46" fill="rgba(15,118,110,0.22)" stroke="#5eead4" stroke-width="1.5"/>
           <path d="M132 150h56M160 122v56" stroke="#5eead4" stroke-width="2" stroke-linecap="round"/>
@@ -627,7 +822,17 @@
       </div>
     </div>
 
-    <div class="workspace" id="assessment">
+    <div class="assess-shell" id="assessment">
+    <aside class="home-nav" aria-label="Assessment steps">
+      <p class="home-nav-kicker">Assessment steps</p>
+      <a href="#sec-target" data-step="sec-target"><span>1</span>Target</a>
+      <a href="#sec-scope" data-step="sec-scope"><span>2</span>Scope &amp; depth</a>
+      <a href="#sec-access" data-step="sec-access"><span>3</span>Access</a>
+      <a href="#sec-checks" data-step="sec-checks"><span>4</span>Security checks</a>
+      <a href="#sec-auth" data-step="sec-auth"><span>5</span>Authorization</a>
+      <p class="home-nav-note">Jump between sections while you prepare the scan. Reports appear below when the assessment finishes.</p>
+    </aside>
+    <div class="workspace">
       <div class="workspace-intro">
         <div>
           <h3>New assessment</h3>
@@ -636,7 +841,7 @@
       </div>
 
       <form id="scanForm">
-        <div class="section">
+        <div class="section" id="sec-target">
           <h4 class="section-title">1. Target</h4>
           <p class="section-desc">Where should SecureAssess look, and how should this run be labeled?</p>
 
@@ -660,7 +865,7 @@
           </div>
         </div>
 
-        <div class="section">
+        <div class="section" id="sec-scope">
           <h4 class="section-title">2. Scope &amp; depth</h4>
           <p class="section-desc">Pick a profile that matches your time budget. Add OpenAPI or focus routes when you know the high-value paths.</p>
 
@@ -693,7 +898,7 @@
           </p>
         </div>
 
-        <div class="section">
+        <div class="section" id="sec-access">
           <h4 class="section-title">3. Access (optional)</h4>
           <p class="section-desc">Add credentials when you need authenticated coverage. Account B helps confirm IDOR/BOLA.</p>
 
@@ -738,7 +943,7 @@
           </div>
         </div>
 
-        <div class="section">
+        <div class="section" id="sec-checks">
           <div class="sec-head">
             <div>
               <h4 class="section-title" style="margin:0">4. Security checks</h4>
@@ -760,7 +965,7 @@
           <div id="typesBox" class="types">Loading security testing types…</div>
         </div>
 
-        <div class="section">
+        <div class="section" id="sec-auth">
           <h4 class="section-title">5. Authorization</h4>
           <p class="section-desc">Confirm you may test this target before the assessment starts.</p>
 
@@ -783,11 +988,20 @@
         </div>
       </form>
 
-      <div id="statusBox" class="status">
-        <div class="stage" id="stageText">Starting…</div>
-        <div class="msg" id="msgText">Please wait while the scanner runs.</div>
+      <div id="statusBox" class="status" role="status" aria-live="polite">
+        <div class="status-head">
+          <div class="status-spinner" id="statusSpinner" aria-hidden="true"></div>
+          <div class="status-copy">
+            <div class="stage" id="stageText">Starting…</div>
+            <div class="msg" id="msgText">Please wait while the scanner runs.</div>
+          </div>
+          <div class="status-pct" id="statusPct">0%</div>
+        </div>
+        <div class="progress-track" id="progressTrack" aria-hidden="true">
+          <div class="progress-bar indeterminate" id="progressBar"></div>
+        </div>
         <div class="hint" id="bgHint" style="display:none;margin-top:10px">
-          You can open the <a href="/dashboard.html">Dashboard</a> anytime — the assessment keeps running in the background and will continue when you return here.
+          Assessment still running. Keep this page open or use the Dashboard — progress continues until the report is ready.
         </div>
       </div>
       <div id="errorBox" class="error"></div>
@@ -807,6 +1021,7 @@
           <a id="csvLink" href="#" target="_blank">CSV</a>
         </div>
       </div>
+    </div>
     </div>
 
     <footer>
@@ -1010,16 +1225,48 @@
       });
     }
 
-    function showRunningUi(message) {
+    function setLoadingState(active, percent) {
+      const bar = document.getElementById('progressBar');
+      const pctEl = document.getElementById('statusPct');
+      statusBox.classList.toggle('loading', !!active);
+      if (!active) {
+        if (bar) {
+          bar.classList.remove('indeterminate');
+          bar.style.width = '0%';
+        }
+        if (pctEl) pctEl.textContent = '';
+        return;
+      }
+      const hasPercent = Number.isFinite(Number(percent));
+      const pct = hasPercent ? Math.max(0, Math.min(100, Math.round(Number(percent)))) : 0;
+      if (bar) {
+        if (hasPercent && pct > 0) {
+          bar.classList.remove('indeterminate');
+          bar.style.width = pct + '%';
+        } else {
+          bar.classList.add('indeterminate');
+          bar.style.width = '36%';
+        }
+      }
+      if (pctEl) pctEl.textContent = hasPercent && pct > 0 ? pct + '%' : '…';
+    }
+
+    function revealStatus() {
+      statusBox.classList.add('show');
+      statusBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showRunningUi(message, percent) {
       errorBox.classList.remove('show');
       resultBox.classList.remove('show');
-      statusBox.classList.add('show');
+      revealStatus();
       bgHint.style.display = 'block';
       startBtn.disabled = true;
-      startBtn.textContent = 'Scanning in background…';
+      startBtn.textContent = 'Assessment running…';
       setTypeControlsDisabled(true);
       document.getElementById('stageText').textContent = 'RUNNING';
       document.getElementById('msgText').textContent = message || 'Assessment is running…';
+      setLoadingState(true, percent);
     }
 
     function applyCompletedJob(job) {
@@ -1027,6 +1274,8 @@
       startBtn.disabled = false;
       startBtn.textContent = 'Start Assessment & Generate Report';
       setTypeControlsDisabled(false);
+      setLoadingState(false);
+      statusBox.classList.remove('loading');
       statusBox.classList.add('show');
       document.getElementById('stageText').textContent = 'DONE';
       document.getElementById('msgText').textContent = 'Assessment complete. Reports are ready.';
@@ -1067,6 +1316,7 @@
           startBtn.textContent = 'Start Assessment & Generate Report';
           setTypeControlsDisabled(false);
           bgHint.style.display = 'none';
+          setLoadingState(false);
           showError('Previous assessment job was lost (server restarted). Start a new assessment.');
           return;
         }
@@ -1074,25 +1324,28 @@
         document.getElementById('stageText').textContent = (job.progress?.stage || job.status || '').toUpperCase();
         document.getElementById('msgText').textContent = job.progress?.message || job.status;
         statusBox.classList.add('show');
-        bgHint.style.display = job.status === 'running' ? 'block' : 'none';
+        const stillRunning = job.status === 'running' || job.status === 'queued';
+        bgHint.style.display = stillRunning ? 'block' : 'none';
+        setLoadingState(stillRunning, job.progress?.percent);
 
         if (job.status === 'completed') {
           saveLastJob(jobId);
           applyCompletedJob(job);
           return;
         }
-        if (job.status === 'failed') {
+        if (job.status === 'failed' || job.status === 'cancelled') {
           clearActiveJob();
           startBtn.disabled = false;
           startBtn.textContent = 'Start Assessment & Generate Report';
           setTypeControlsDisabled(false);
           bgHint.style.display = 'none';
-          showError(job.error || 'Scan failed');
+          setLoadingState(false);
+          showError(job.error || (job.status === 'cancelled' ? 'Assessment cancelled' : 'Scan failed'));
           return;
         }
 
         startBtn.disabled = true;
-        startBtn.textContent = 'Scanning in background…';
+        startBtn.textContent = 'Assessment running…';
         setTypeControlsDisabled(true);
         pollTimer = setTimeout(() => poll(jobId), 1500);
       } catch (err) {
@@ -1159,7 +1412,6 @@
       e.preventDefault();
       errorBox.classList.remove('show');
       resultBox.classList.remove('show');
-      statusBox.classList.add('show');
 
       const types = selectedTypes();
       const authorized = authorizedEl.checked;
@@ -1176,6 +1428,9 @@
       startBtn.disabled = true;
       startBtn.textContent = 'Preflight…';
       setTypeControlsDisabled(true);
+      revealStatus();
+      document.getElementById('stageText').textContent = 'PREFLIGHT';
+      setLoadingState(true);
 
       const payload = {
         targetUrl: document.getElementById('targetUrl').value.trim(),
@@ -1195,7 +1450,8 @@
       };
       document.getElementById('msgText').textContent =
         'Preflight: checking target reachability (HTTP/TCP — not ping) and security plugins…';
-      statusBox.classList.add('show');
+      revealStatus();
+      setLoadingState(true);
 
       try {
         const preRes = await fetch('/api/preflight', {
@@ -1240,6 +1496,7 @@
         setTypeControlsDisabled(false);
         applySelection(types);
         bgHint.style.display = 'none';
+        setLoadingState(false);
         showError(err.message);
       }
     });
@@ -1265,6 +1522,26 @@
         btn.title = show ? 'Hide password' : 'Show password';
         icon.innerHTML = show ? eyeOff : eyeOpen;
       });
+    })();
+
+    (function wireHomeNav() {
+      const links = [...document.querySelectorAll('.home-nav a[data-step]')];
+      if (!links.length) return;
+      const setActive = (id) => {
+        links.forEach((a) => a.classList.toggle('active', a.dataset.step === id));
+      };
+      links.forEach((a) => a.addEventListener('click', () => setActive(a.dataset.step)));
+      const sections = links.map((a) => document.getElementById(a.dataset.step)).filter(Boolean);
+      const onScroll = () => {
+        const mark = window.scrollY + 120;
+        let current = sections[0]?.id;
+        for (const section of sections) {
+          if (section.offsetTop <= mark) current = section.id;
+        }
+        if (current) setActive(current);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
     })();
 
     loadTypes().then(() => resumeJobIfAny());

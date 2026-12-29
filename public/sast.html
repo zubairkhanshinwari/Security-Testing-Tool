@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SecureAssess SAST Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #10233f; --ink-soft: #243b57; --teal: #0f766e; --teal-deep: #0b5f59;
+      --paper: #faf8f5; --sand: #f3eee6; --line: #d9e0ea; --muted: #5b6b7c;
+      --danger: #b91c1c; --ok: #047857; --warn: #9a3412;
+      --font-display: "Syne", "Avenir Next", sans-serif;
+      --font-body: "Manrope", "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font-body); color: var(--ink);
+      background:
+        radial-gradient(900px 480px at 8% -8%, rgba(15, 118, 110, 0.12), transparent 55%),
+        linear-gradient(180deg, #eef3f7 0%, var(--paper) 42%, var(--sand) 100%);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px);
+      background: rgba(250, 248, 245, 0.86); border-bottom: 1px solid rgba(217, 224, 234, 0.8);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 14px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand-mark {
+      font-family: var(--font-display); font-weight: 800; font-size: 1.05rem;
+      letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+    }
+    .brand-mark span { color: var(--teal); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .tool-switch {
+      display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px;
+      background: #e8eef5; border: 1px solid var(--line);
+    }
+    .tool-btn {
+      appearance: none; border: 0; background: transparent; color: var(--ink-soft);
+      text-decoration: none; font-weight: 700; font-size: 0.82rem; padding: 8px 12px;
+      border-radius: 9px; font-family: var(--font-body);
+    }
+    .tool-btn.active { background: var(--teal); color: #fff; }
+    .wrap {
+      max-width: 1280px; margin: 0 auto; padding: 22px; display: grid;
+      grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start;
+    }
+    .nav {
+      position: sticky; top: 82px;
+      background: linear-gradient(180deg, #10233f 0%, #12344c 58%, #0f4c47 100%);
+      color: #e8eef5; border-radius: 22px; padding: 18px 12px 16px;
+      box-shadow: 0 18px 40px rgba(16, 35, 63, 0.16);
+      min-height: calc(100vh - 110px);
+    }
+    .nav-brand {
+      padding: 4px 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px;
+    }
+    .nav-brand strong {
+      display: block; font-family: var(--font-display); font-size: 1.05rem; letter-spacing: -0.02em;
+    }
+    .nav-brand span { display: block; margin-top: 4px; color: #99f6e4; font-size: 0.75rem; font-weight: 700; }
+    .nav-group { margin: 12px 8px 6px; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(226,232,240,0.55); font-weight: 800; }
+    .nav a {
+      display: flex; align-items: center; gap: 10px; text-decoration: none;
+      color: rgba(248,250,252,0.84); font-weight: 700; font-size: 0.84rem;
+      padding: 9px 10px; border-radius: 12px; margin-bottom: 3px;
+    }
+    .nav a svg { width: 16px; height: 16px; flex: 0 0 auto; opacity: 0.9; }
+    .nav a.active, .nav a:hover { background: rgba(94, 234, 212, 0.16); color: #fff; }
+    .nav a.active { box-shadow: inset 3px 0 0 #5eead4; }
+    .panel {
+      background: rgba(255,255,255,0.92); border: 1px solid var(--line); border-radius: 22px;
+      padding: 22px; box-shadow: 0 18px 50px rgba(16, 35, 63, 0.08); min-height: calc(100vh - 110px);
+    }
+    h1, h2 { font-family: var(--font-display); letter-spacing: -0.03em; margin: 0 0 8px; }
+    h1 { font-size: 1.7rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+    .kpi { background: #f8fafc; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi b { display: block; font-family: var(--font-display); font-size: 1.25rem; }
+    label { display: block; font-size: 0.8rem; font-weight: 700; margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+      font: inherit; background: #fff;
+    }
+    button, .btn {
+      border: 0; background: var(--teal); color: #fff; border-radius: 10px; padding: 9px 12px;
+      font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    button.secondary, .btn.secondary { background: #e8eef5; color: var(--ink); }
+    button.danger { background: #fee2e2; color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .status {
+      display: none; margin-top: 14px; padding: 14px; border-radius: 12px;
+      border: 1px solid #99f6e4; background: #f0fdfa;
+    }
+    .status.show { display: block; }
+    .status.loading { }
+    .spinner {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid #99f6e4; border-top-color: var(--teal);
+      animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .bar { height: 8px; background: #dbe7ee; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > span { display: block; height: 100%; width: 0; background: var(--teal); }
+    .error { display: none; margin-top: 12px; color: var(--danger); font-weight: 700; }
+    .error.show { display: block; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #e8eef5; font-size: 0.75rem; font-weight: 800; }
+    .pill.fail { background: #fee2e2; color: var(--danger); }
+    .pill.pass { background: #d1fae5; color: var(--ok); }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: 1fr; padding: 16px; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .nav { position: static; min-height: 0; }
+      .panel { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="/">Secure<span>Assess</span></a>
+      <div class="topbar-actions">
+        <nav class="tool-switch" aria-label="SecureAssess tools">
+          <a class="tool-btn" href="/">SecureAssess</a>
+          <a class="tool-btn active" href="/sast.html" aria-current="page">SAST Scanner</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <aside class="nav" id="nav">
+      <div class="nav-brand">
+        <strong>Repository Scanning</strong>
+        <span>SAST · code quality · quality gates</span>
+      </div>
+      <div class="nav-group">Overview</div>
+      <a href="#/overview" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Repository Overview</a>
+      <div class="nav-group">Repositories</div>
+      <a href="#/connect" data-view="connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 5.93"/><path d="M14 11a5 5 0 0 0-7.07 0L5.5 12.43a5 5 0 0 0 7.07 7.07L14 18.07"/></svg>Connect GitHub</a>
+      <a href="#/repos" data-view="repos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Repository List</a>
+      <a href="#/history" data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Scan History</a>
+      <div class="nav-group">Analysis</div>
+      <a href="#/quality" data-view="quality"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Code Quality Dashboard</a>
+      <a href="#/findings" data-view="findings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/></svg>Security Findings</a>
+      <a href="#/deps" data-view="deps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>Dependency Analysis</a>
+      <div class="nav-group">Governance</div>
+      <a href="#/gate" data-view="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>Quality Gate Settings</a>
+      <a href="#/reports" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Report Downloads</a>
+    </aside>
+    <main class="panel">
+      <div id="view"></div>
+      <div id="statusBox" class="status" role="status" aria-live="polite">
+        <div><span class="spinner" id="spinner"></span><strong id="stageText">RUNNING</strong></div>
+        <div id="msgText" class="muted">Scan in progress…</div>
+        <div class="bar"><span id="bar"></span></div>
+      </div>
+      <div id="errorBox" class="error"></div>
+    </main>
+  </div>
+
+  <script>
+    const viewEl = document.getElementById('view');
+    const statusBox = document.getElementById('statusBox');
+    const errorBox = document.getElementById('errorBox');
+    let pollTimer = null;
+    let currentScanId = localStorage.getItem('secureassess.sast.activeScan') || '';
+
+    function showError(msg) {
+      errorBox.textContent = msg || '';
+      errorBox.classList.toggle('show', Boolean(msg));
+    }
+    function setLoading(active, progress) {
+      statusBox.classList.toggle('show', !!active);
+      document.getElementById('spinner').style.display = active ? 'inline-block' : 'none';
+      if (progress) {
+        document.getElementById('stageText').textContent = String(progress.stage || 'RUNNING').toUpperCase();
+        document.getElementById('msgText').textContent = progress.message || 'Scan in progress…';
+        document.getElementById('bar').style.width = (progress.percent || 8) + '%';
+      }
+    }
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
+      return data;
+    }
+    function route() {
+      const hash = location.hash.replace(/^#\/?/, '') || 'overview';
+      const [view, id] = hash.split('?')[0].split('/');
+      document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === view || (view === 'repo' && a.dataset.view === 'repos') || (view === 'scan' && a.dataset.view === 'history')));
+      showError('');
+      const renderers = {
+        overview: renderOverview,
+        connect: renderConnect,
+        repos: renderRepos,
+        repo: () => renderRepo(id),
+        history: renderHistory,
+        scan: () => renderScan(id),
+        quality: renderQuality,
+        findings: renderFindings,
+        deps: renderDeps,
+        gate: renderGate,
+        reports: renderReports,
+      };
+      (renderers[view] || renderOverview)();
+    }
+
+    async function renderOverview() {
+      const data = await api('/api/sast/overview');
+      viewEl.innerHTML = `
+        <h1>Repository Scanning</h1>
+        <p class="muted">Static analysis for connected GitHub repositories. The URL-based DAST scanner is unchanged.</p>
+        <div class="kpis">
+          <div class="kpi"><b>${data.repositories}</b>Repositories</div>
+          <div class="kpi"><b>${data.scans}</b>Scans</div>
+          <div class="kpi"><b>${data.running}</b>Running</div>
+          <div class="kpi"><b>${data.latest?.qualityGate?.status || '—'}</b>Latest gate</div>
+        </div>
+        <p>GitHub: ${data.github.connected ? 'Connected as ' + (data.github.login || 'user') : 'Not connected'}</p>
+        <div class="row">
+          <a class="btn" href="#/connect">Connect GitHub</a>
+          <a class="btn secondary" href="#/repos">Manage repositories</a>
+        </div>`;
+    }
+
+    async function renderConnect() {
+      const status = await api('/api/sast/github/status');
+      let remote = { repos: [] };
+      if (status.connected) {
+        try { remote = await api('/api/sast/github/repos'); } catch (err) { showError(err.message); }
+      }
+      viewEl.innerHTML = `
+        <h1>Connect GitHub</h1>
+        <p class="muted">OAuth only. SecureAssess never stores GitHub passwords and never returns access tokens to the browser.</p>
+        <p>Status: <strong>${status.connected ? 'Connected as ' + status.login : 'Not connected'}</strong></p>
+        <p class="muted">${status.oauthConfigured ? 'OAuth app is configured.' : 'Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable OAuth. Public repositories can still be added by URL.'}</p>
+        <div class="row">
+          <button id="connectBtn" ${status.oauthConfigured ? '' : 'disabled'}>Connect GitHub account</button>
+          <button class="secondary" id="disconnectBtn">Disconnect</button>
+        </div>
+        <h2 style="margin-top:22px">Accessible repositories</h2>
+        <table><thead><tr><th>Repository</th><th>Visibility</th><th></th></tr></thead>
+        <tbody>${(remote.repos || []).map((r) => `<tr><td>${r.fullName}</td><td>${r.private ? 'Private' : 'Public'}</td><td><button data-url="${r.url}">Add</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Connect GitHub to list repositories.</td></tr>'}</tbody></table>`;
+      document.getElementById('connectBtn').onclick = async () => {
+        const data = await api('/api/sast/github/connect');
+        location.href = data.url;
+      };
+      document.getElementById('disconnectBtn').onclick = async () => {
+        await api('/api/sast/github/disconnect', { method: 'POST' });
+        renderConnect();
+      };
+      viewEl.querySelectorAll('button[data-url]').forEach((btn) => {
+        btn.onclick = async () => {
+          await api('/api/sast/repos', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ url: btn.dataset.url, authorized: true }),
+          });
+          location.hash = '#/repos';
+        };
+      });
+    }
+
+    async function renderRepos() {
+      const data = await api('/api/sast/repos');
+      viewEl.innerHTML = `
+        <h1>Repository List</h1>
+        <p class="muted">Add a public GitHub repository, or a private one after connecting GitHub.</p>
+        <label>GitHub repository URL</label>
+        <input id="repoUrl" placeholder="https://github.com/owner/repo" />
+        <label><input id="authorized" type="checkbox" /> I own this repository or have written authorization to scan it.</label>
+        <div class="row" style="margin-top:12px"><button id="addRepo">Add repository</button></div>
+        <table style="margin-top:18px"><thead><tr><th>Repository</th><th>Branch</th><th>Auto scan</th><th></th></tr></thead>
+        <tbody>${data.repos.map((r) => `<tr>
+          <td><a href="#/repo/${r.id}">${r.fullName}</a><div class="muted">${r.url}</div></td>
+          <td>${r.defaultBranch}</td>
+          <td>${r.autoScan ? 'On' : 'Off'}</td>
+          <td class="row">
+            <button data-scan="${r.id}">Scan</button>
+            <button class="danger" data-del="${r.id}">Disconnect</button>
+          </td></tr>`).join('') || '<tr><td colspan="4" class="muted">No repositories connected.</td></tr>'}</tbody></table>`;
+      document.getElementById('addRepo').onclick = async () => {
+        try {
+          await api('/api/sast/repos', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              url: document.getElementById('repoUrl').value.trim(),
+              authorized: document.getElementById('authorized').checked,
+            }),
+          });
+          renderRepos();
+        } catch (err) { showError(err.message); }
+      };
+      viewEl.querySelectorAll('button[data-scan]').forEach((btn) => btn.onclick = () => startScan(btn.dataset.scan));
+      viewEl.querySelectorAll('button[data-del]').forEach((btn) => btn.onclick = async () => {
+        await api('/api/sast/repos/' + btn.dataset.del, { method: 'DELETE' });
+        renderRepos();
+      });
+    }
+
+    async function renderRepo(id) {
+      const data = await api('/api/sast/repos/' + id);
+      const r = data.repo;
+      viewEl.innerHTML = `
+        <h1>${r.fullName}</h1>
+        <p class="muted">${r.url}</p>
+        <label>Monitored branches (comma separated)</label>
+        <input id="branches" value="${(r.monitoredBranches || []).join(', ')}" />
+        <label><input id="autoScan" type="checkbox" ${r.autoScan ? 'checked' : ''}/> Automatic scanning on push</label>
+        <label><input id="prScan" type="checkbox" ${r.pullRequestScan ? 'checked' : ''}/> Pull request scanning</label>
+        <label><input id="schedScan" type="checkbox" ${r.scheduledScan ? 'checked' : ''}/> Optional scheduled full scan</label>
+        <label>Scan branch</label>
+        <select id="scanBranch">${(r.branches || [r.defaultBranch]).map((b) => `<option ${b === r.defaultBranch ? 'selected' : ''}>${b}</option>`).join('')}</select>
+        <label><input id="scanAuth" type="checkbox" /> I am authorized to scan this repository.</label>
+        <div class="row" style="margin-top:12px">
+          <button id="saveRepo">Save settings</button>
+          <button id="scanRepo">Scan now</button>
+        </div>
+        <h2 style="margin-top:22px">Scan history</h2>
+        ${scanTable(data.scans)}`;
+      document.getElementById('saveRepo').onclick = async () => {
+        await api('/api/sast/repos/' + id, {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            monitoredBranches: document.getElementById('branches').value.split(',').map((s) => s.trim()).filter(Boolean),
+            autoScan: document.getElementById('autoScan').checked,
+            pullRequestScan: document.getElementById('prScan').checked,
+            scheduledScan: document.getElementById('schedScan').checked,
+          }),
+        });
+        renderRepo(id);
+      };
+      document.getElementById('scanRepo').onclick = () => startScan(id, document.getElementById('scanBranch').value, document.getElementById('scanAuth').checked);
+    }
+
+    async function renderHistory() {
+      const data = await api('/api/sast/scans');
+      viewEl.innerHTML = `<h1>Scan History</h1>${scanTable(data.scans)}`;
+    }
+
+    async function renderScan(id) {
+      const scan = await api('/api/sast/scans/' + id);
+      const findings = scan.findings || [];
+      viewEl.innerHTML = `
+        <h1>Scan Details</h1>
+        <p class="muted">${scan.repositoryName} · ${scan.branch} · ${scan.commitSha}</p>
+        <p>Status: <span class="pill ${scan.status === 'failed' ? 'fail' : ''}">${scan.status}</span>
+           Gate: <span class="pill ${scan.qualityGate?.status === 'FAILED' ? 'fail' : 'pass'}">${scan.qualityGate?.status || '—'}</span></p>
+        <div class="kpis">
+          <div class="kpi"><b>${scan.qualityScore ?? '—'}</b>Quality</div>
+          <div class="kpi"><b>${scan.securityScore ?? '—'}</b>Security</div>
+          <div class="kpi"><b>${scan.reliabilityRating ?? '—'}</b>Reliability</div>
+          <div class="kpi"><b>${scan.maintainabilityRating ?? '—'}</b>Maintainability</div>
+        </div>
+        <p>Commit author: ${scan.commitAuthor || '—'} · ${scan.commitMessage || ''}</p>
+        <p>Languages: ${(scan.languages?.languages || []).join(', ') || '—'}</p>
+        <p>Metrics: ${scan.metrics ? `${scan.metrics.files} files, ${scan.metrics.linesOfCode} LOC, complexity ${scan.metrics.cyclomaticComplexity}, duplication ${scan.metrics.duplicationPercent ?? 'unavailable'}%, coverage ${scan.metrics.coveragePercent ?? 'unavailable'}` : '—'}</p>
+        <p>Comparison: ${scan.comparison ? `new vulns ${scan.comparison.newVulnerabilities.length}, fixed ${scan.comparison.fixedVulnerabilities.length}, new secrets ${scan.comparison.newSecrets.length}` : '—'}</p>
+        <div class="row">${reportLinks(scan.files)}</div>
+        ${scan.status === 'running' || scan.status === 'queued' ? '<button id="cancelScan" class="danger">Cancel scan</button>' : ''}
+        <h2 style="margin-top:18px">Findings</h2>
+        ${findingsTable(findings, scan.id)}
+        <h2>Scanners</h2>
+        <ul>${(scan.scanners || []).map((s) => `<li>${s.name}: ${s.status}${s.message ? ' — ' + s.message : ''}</li>`).join('')}</ul>`;
+      const cancel = document.getElementById('cancelScan');
+      if (cancel) cancel.onclick = async () => { await api('/api/sast/jobs/' + id + '/cancel', { method: 'POST' }); };
+      bindReview(scan.id);
+    }
+
+    async function renderQuality() {
+      const data = await api('/api/sast/scans');
+      const latest = data.scans[0];
+      viewEl.innerHTML = `<h1>Code Quality Dashboard</h1>
+        ${latest ? `<div class="kpis">
+          <div class="kpi"><b>${latest.metrics?.linesOfCode ?? '—'}</b>Lines of code</div>
+          <div class="kpi"><b>${latest.metrics?.duplicationPercent ?? 'n/a'}</b>Duplication %</div>
+          <div class="kpi"><b>${latest.metrics?.cyclomaticComplexity ?? '—'}</b>Complexity</div>
+          <div class="kpi"><b>${latest.metrics?.coveragePercent ?? 'n/a'}</b>Coverage</div>
+        </div>
+        <p>Latest scan ${latest.repositoryName} · reliability ${latest.reliabilityRating || '—'} · maintainability ${latest.maintainabilityRating || '—'}</p>
+        <p class="muted">Coverage is shown only when a coverage report exists in the repository.</p>` : '<p class="muted">No scans yet.</p>'}`;
+    }
+
+    async function renderFindings() {
+      const data = await api('/api/sast/scans');
+      const latest = data.scans.find((s) => (s.findings || []).length) || data.scans[0];
+      const findings = (latest?.findings || []).filter((f) => ['vulnerability', 'hotspot', 'secret'].includes(f.kind));
+      viewEl.innerHTML = `<h1>Security Findings</h1>
+        <p class="muted">Confirmed issues, potential issues, and unreviewed hotspots are labeled separately.</p>
+        ${latest ? findingsTable(findings, latest.id) : '<p class="muted">No scans yet.</p>'}`;
+      if (latest) bindReview(latest.id);
+    }
+
+    async function renderDeps() {
+      const data = await api('/api/sast/scans');
+      const latest = data.scans[0];
+      const findings = (latest?.findings || []).filter((f) => f.kind === 'dependency');
+      viewEl.innerHTML = `<h1>Dependency Analysis</h1>${latest ? findingsTable(findings, latest.id) : '<p class="muted">No scans yet.</p>'}`;
+    }
+
+    async function renderGate() {
+      const gate = await api('/api/sast/quality-gate');
+      viewEl.innerHTML = `<h1>Quality Gate Settings</h1>
+        <p class="muted">Failed gates do not fail GitHub checks or block deployment unless you enable those options.</p>
+        <label>Max critical vulnerabilities</label><input id="maxCritical" type="number" value="${gate.maxCritical ?? ''}" />
+        <label>Max high vulnerabilities</label><input id="maxHigh" type="number" value="${gate.maxHigh ?? ''}" />
+        <label>Max new bugs</label><input id="maxNewBugs" type="number" value="${gate.maxNewBugs ?? ''}" />
+        <label>Max code smells</label><input id="maxCodeSmells" type="number" value="${gate.maxCodeSmells ?? ''}" />
+        <label>Max duplication %</label><input id="maxDup" type="number" value="${gate.maxDuplicationPercent ?? ''}" />
+        <label>Min coverage % (ignored if coverage data is missing)</label><input id="minCov" type="number" value="${gate.minCoveragePercent ?? ''}" />
+        <label>Max security findings</label><input id="maxSec" type="number" value="${gate.maxSecurityFindings ?? ''}" />
+        <label><input id="failCheck" type="checkbox" ${gate.failGithubCheck ? 'checked' : ''}/> Fail GitHub check when gate fails</label>
+        <label><input id="blockDeploy" type="checkbox" ${gate.blockDeployment ? 'checked' : ''}/> Block deployment when gate fails</label>
+        <div class="row" style="margin-top:12px"><button id="saveGate">Save quality gate</button></div>
+        <p>Current status: ${gate.configured ? 'Configured' : 'NOT CONFIGURED'}</p>`;
+      document.getElementById('saveGate').onclick = async () => {
+        const num = (id) => {
+          const v = document.getElementById(id).value;
+          return v === '' ? null : Number(v);
+        };
+        await api('/api/sast/quality-gate', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            configured: true,
+            maxCritical: num('maxCritical'),
+            maxHigh: num('maxHigh'),
+            maxNewBugs: num('maxNewBugs'),
+            maxCodeSmells: num('maxCodeSmells'),
+            maxDuplicationPercent: num('maxDup'),
+            minCoveragePercent: num('minCov'),
+            maxSecurityFindings: num('maxSec'),
+            failGithubCheck: document.getElementById('failCheck').checked,
+            blockDeployment: document.getElementById('blockDeploy').checked,
+            branchPolicies: gate.branchPolicies || {},
+            pullRequestPolicy: gate.pullRequestPolicy || null,
+          }),
+        });
+        renderGate();
+      };
+    }
+
+    async function renderReports() {
+      const data = await api('/api/sast/scans');
+      viewEl.innerHTML = `<h1>Report Downloads</h1>
+        <table><thead><tr><th>Scan</th><th>Status</th><th>Reports</th></tr></thead>
+        <tbody>${data.scans.map((s) => `<tr><td><a href="#/scan/${s.id}">${s.repositoryName}</a><div class="muted">${s.commitSha}</div></td><td>${s.status}</td><td>${reportLinks(s.files)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">No reports yet.</td></tr>'}</tbody></table>`;
+    }
+
+    function scanTable(scans) {
+      return `<table><thead><tr><th>Repository</th><th>Commit</th><th>Status</th><th>Gate</th></tr></thead>
+        <tbody>${(scans || []).map((s) => `<tr>
+          <td><a href="#/scan/${s.id}">${s.repositoryName}</a></td>
+          <td>${(s.commitSha || '').slice(0, 8)} · ${s.branch}</td>
+          <td>${s.status}</td>
+          <td>${s.qualityGate?.status || '—'}</td>
+        </tr>`).join('') || '<tr><td colspan="4" class="muted">No scans yet.</td></tr>'}</tbody></table>`;
+    }
+    function findingsTable(findings, scanId) {
+      return `<table><thead><tr><th>Severity</th><th>Class</th><th>Location</th><th>Title</th><th>Review</th></tr></thead>
+        <tbody>${(findings || []).map((f) => `<tr>
+          <td>${f.severity}</td>
+          <td>${f.confirmed ? 'Confirmed' : f.hotspot ? 'Hotspot' : 'Potential'}</td>
+          <td>${f.filePath}:${f.startLine}</td>
+          <td>${f.title}<div class="muted">${f.snippet || ''}</div></td>
+          <td><select data-finding="${f.id}" data-scan="${scanId}">
+            ${['unreviewed', 'confirmed', 'false-positive', 'accepted-risk'].map((s) => `<option ${f.reviewStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select></td>
+        </tr>`).join('') || '<tr><td colspan="5" class="muted">No findings.</td></tr>'}</tbody></table>`;
+    }
+    function reportLinks(files) {
+      if (!files) return '—';
+      return ['html', 'pdf', 'json', 'sarif', 'csv', 'junit'].filter((k) => files[k]).map((k) => `<a class="btn secondary" href="${files[k]}" target="_blank">${k.toUpperCase()}</a>`).join(' ');
+    }
+    function bindReview(scanId) {
+      viewEl.querySelectorAll('select[data-finding]').forEach((sel) => {
+        sel.onchange = async () => {
+          await api(`/api/sast/scans/${scanId}/findings/${sel.dataset.finding}`, {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ reviewStatus: sel.value }),
+          });
+        };
+      });
+    }
+
+    async function startScan(repoId, branch, authorized) {
+      try {
+        if (authorized === false) throw new Error('Confirm authorization before scanning.');
+        if (authorized !== true && !confirm('Confirm you are authorized to scan this repository.')) return;
+        const job = await api('/api/sast/repos/' + repoId + '/scan', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ authorized: true, branch }),
+        });
+        currentScanId = job.jobId;
+        localStorage.setItem('secureassess.sast.activeScan', currentScanId);
+        setLoading(true, { stage: 'queued', message: 'Scan queued…', percent: 5 });
+        pollJob(currentScanId);
+      } catch (err) { showError(err.message); }
+    }
+
+    async function pollJob(jobId) {
+      if (pollTimer) clearTimeout(pollTimer);
+      try {
+        const job = await api('/api/sast/jobs/' + jobId);
+        setLoading(job.status === 'queued' || job.status === 'running', job.progress);
+        if (job.status === 'queued' || job.status === 'running') {
+          pollTimer = setTimeout(() => pollJob(jobId), 1500);
+          return;
+        }
+        localStorage.removeItem('secureassess.sast.activeScan');
+        setLoading(false);
+        if (job.status === 'failed' || job.status === 'cancelled') showError(job.error || job.progress?.message || job.status);
+        location.hash = '#/scan/' + jobId;
+        renderScan(jobId);
+      } catch (err) {
+        pollTimer = setTimeout(() => pollJob(jobId), 2500);
+      }
+    }
+
+    window.addEventListener('hashchange', route);
+    route();
+    if (currentScanId) pollJob(currentScanId);
+  </script>
+</body>
+</html>

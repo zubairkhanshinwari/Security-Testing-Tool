@@ -276,7 +276,7 @@ function buildModuleBarSvg(assessmentSummary) {
       const barW = Math.max(n > 0 ? 6 : 0, Math.round((n / max) * chartW));
       const y = 12 + i * rowH;
       return `<text x="0" y="${y + 12}" font-size="10" fill="#334155">${esc(m.module)}</text>
-        <rect x="${padL}" y="${y}" width="${barW}" height="16" rx="3" fill="#1f6feb"/>
+        <rect x="${padL}" y="${y}" width="${barW}" height="16" rx="3" fill="#0f766e"/>
         <text x="${padL + barW + 6}" y="${y + 12}" font-size="10" font-weight="700" fill="#0b1f3a">${n}</text>`;
     })
     .join('');
@@ -614,54 +614,55 @@ function buildHtmlReport(data = {}) {
 <meta charset="UTF-8" />
 <title>${esc(meta.projectName)} — Web Security Assessment Report</title>
 <style>
-  @page { size: A4; margin: 18mm 14mm 18mm 14mm; }
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
   :root {
-    --navy:#0b1f3a; --accent:#1f6feb; --critical:#7f1d1d; --high:#dc2626;
-    --medium:#ea580c; --low:#ca8a04; --info:#2563eb; --ok:#059669;
-    --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --text:#0f172a; --warn:#c2410c;
+    --navy:#10233f; --accent:#0f766e; --critical:#7f1d1d; --high:#dc2626;
+    --medium:#ea580c; --low:#ca8a04; --info:#2563eb; --ok:#047857;
+    --muted:#5b6b7c; --line:#d9e0ea; --bg:#f8fafc; --text:#10233f; --warn:#9a3412;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--text);font-size:11pt;line-height:1.45}
+  body{margin:0;font-family:"Segoe UI",Calibri,Arial,sans-serif;color:var(--text);font-size:11pt;line-height:1.5;background:#eef3f7}
   h1,h2,h3,h4{color:var(--navy);page-break-after:avoid;margin:0 0 .55em}
-  h1{font-size:24pt} h2{font-size:14pt;border-bottom:2px solid var(--accent);padding-bottom:6px}
+  h1{font-size:26pt;letter-spacing:-0.03em} h2{font-size:15pt;border-bottom:0;padding:0 0 8px;position:relative}
+  h2::after{content:"";display:block;width:56px;height:3px;background:var(--accent);border-radius:99px;margin-top:8px}
   h3{font-size:12pt} p{margin:0 0 .7em}
-  .page-break{page-break-before:always}
+  .page-break{page-break-before:always;background:#fff;padding:18px 8px 8px}
   .avoid-break{page-break-inside:avoid}
-  .cover{min-height:250mm;background:linear-gradient(160deg,#0b1f3a,#12355b 55%,#1e4976);color:#fff;padding:28mm 18mm 20mm;margin:-18mm -14mm 0;display:flex;flex-direction:column;justify-content:space-between}
-  .logo-box{width:72px;height:72px;border:2px solid rgba(255,255,255,.55);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18pt;background:rgba(255,255,255,.08)}
+  .cover{min-height:250mm;background:linear-gradient(145deg,#0d1b2e 0%,#14324f 48%,#0f4c47 100%);color:#fff;padding:28mm 18mm 20mm;margin:0;display:flex;flex-direction:column;justify-content:space-between}
+  .logo-box{width:72px;height:72px;border:1px solid rgba(94,234,212,.45);border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16pt;background:rgba(15,118,110,.28);letter-spacing:.04em}
   .cover h1{color:#fff;border:0;margin:12px 0 8px}
-  .cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:18px 20px;max-width:560px}
+  .cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px 20px;max-width:620px}
   .cover-meta .label{font-size:8pt;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
   .cover-meta .value{font-size:11pt;font-weight:600;margin-top:2px}
-  .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-right:6px}
-  .pill.ok{background:#059669;color:#fff} .pill.risk{background:#dc2626;color:#fff} .pill.score{background:#fff;color:#0b1f3a}
-  .callout-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:12px 14px;border-radius:8px;font-weight:600;margin:12px 0}
-  .callout-warn{background:#fff7ed;border:2px solid #ea580c;color:#9a3412;padding:14px 16px;border-radius:8px;font-weight:700;margin:14px 0;font-size:10.5pt;line-height:1.5}
+  .pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-right:6px}
+  .pill.ok{background:#0f766e;color:#fff} .pill.risk{background:#dc2626;color:#fff} .pill.score{background:#5eead4;color:#042f2e}
+  .callout-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:12px 14px;border-radius:12px;font-weight:600;margin:12px 0}
+  .callout-warn{background:#fff7ed;border:1px solid #fdba74;color:#9a3412;padding:14px 16px;border-radius:12px;font-weight:700;margin:14px 0;font-size:10.5pt;line-height:1.5}
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-  .kpi{border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
-  .kpi .n{font-size:20pt;font-weight:700;color:var(--navy)} .kpi .l{font-size:8pt;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;background:linear-gradient(180deg,#fff,#f8fafc)}
+  .kpi .n{font-size:20pt;font-weight:800;color:var(--navy)} .kpi .l{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
   .kpi.critical .n{color:var(--critical)} .kpi.high .n{color:var(--high)} .kpi.medium .n{color:var(--medium)} .kpi.low .n{color:var(--low)}
   .sev-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
-  .sev-kpi{border:1px solid var(--line);border-radius:8px;padding:12px 8px;text-align:center;background:#fff}
-  .sev-kpi-n{font-size:18pt;font-weight:700;margin-top:8px}
-  .sev{display:inline-block;min-width:70px;text-align:center;padding:2px 8px;border-radius:4px;color:#fff;font-size:8.5pt;font-weight:700;text-transform:uppercase}
+  .sev-kpi{border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;background:#fff}
+  .sev-kpi-n{font-size:18pt;font-weight:800;margin-top:8px}
+  .sev{display:inline-block;min-width:70px;text-align:center;padding:3px 8px;border-radius:999px;color:#fff;font-size:8pt;font-weight:700;text-transform:uppercase}
   .sev.critical{background:var(--critical)} .sev.high{background:var(--high)} .sev.medium{background:var(--medium)} .sev.low{background:var(--low);color:#1f2937} .sev.info{background:var(--info)}
-  .status{display:inline-block;padding:2px 8px;border-radius:4px;font-size:8.5pt;font-weight:700}
+  .status{display:inline-block;padding:3px 8px;border-radius:999px;font-size:8.5pt;font-weight:700}
   .status.confirmed{background:#ffedd5;color:#9a3412} .status.pass{background:#d1fae5;color:#065f46}
-  table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:9pt}
-  th{background:var(--navy);color:#fff;text-align:left;padding:7px 8px}
-  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table{width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:9pt;overflow:hidden;border-radius:12px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word}
   tr:nth-child(even) td{background:#f8fafc}
-  .meta-table td:first-child,.finding-meta td:first-child{width:30%;font-weight:600;background:#f1f5f9;color:#12355b}
-  .mono{font-family:Consolas,"Courier New",monospace;font-size:8.5pt;word-break:break-all}
+  .meta-table td:first-child,.finding-meta td:first-child{width:30%;font-weight:700;background:#f0fdfa;color:#0f4c47}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:8.5pt;overflow-wrap:anywhere;word-break:break-word}
   .toc{list-style:none;padding:0;margin:0}
-  .toc li{padding:7px 0;border-bottom:1px dotted #cbd5e1}
-  .toc a{color:var(--navy);font-weight:600;text-decoration:none}
+  .toc li{padding:10px 0;border-bottom:1px solid #e2e8f0}
+  .toc a{color:var(--navy);font-weight:700;text-decoration:none}
   .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .chart-card{border:1px solid var(--line);border-radius:8px;padding:12px}
+  .chart-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
   .pie-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:200px;justify-content:center}
   .chart-center{display:flex;justify-content:center;align-items:flex-end;min-height:160px}
-  .chart-empty{background:#f8fafc;border:1px dashed #cbd5e1;color:var(--muted);padding:16px;border-radius:8px;text-align:center;font-size:9.5pt;font-weight:600;margin:8px 0}
+  .chart-empty{background:#f8fafc;border:1px dashed #cbd5e1;color:var(--muted);padding:16px;border-radius:12px;text-align:center;font-size:9.5pt;font-weight:600;margin:8px 0}
   .chart-empty-block{margin-top:4px}
   .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:8.5pt;margin-top:8px;justify-content:center}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
@@ -672,41 +673,59 @@ function buildHtmlReport(data = {}) {
   .cell-ll{background:#ecfdf5}.cell-lm{background:#fef9c3}.cell-lh{background:#ffedd5}
   .cell-ml{background:#fef9c3}.cell-mm{background:#ffedd5}.cell-mh{background:#fecaca}
   .cell-hl{background:#ffedd5}.cell-hm{background:#fecaca}.cell-hh{background:#fecaca}
-  .tag{display:inline-block;background:#fff;border:1px solid #94a3b8;border-radius:4px;padding:2px 6px;font-size:8pt;font-weight:700;margin:2px}
-  .finding{border:1px solid var(--line);border-radius:8px;margin:0 0 16px;overflow:hidden}
+  .tag{display:inline-block;background:#fff;border:1px solid #99f6e4;border-radius:999px;padding:2px 8px;font-size:8pt;font-weight:700;margin:2px;color:#0f4c47}
+  .finding{border:1px solid var(--line);border-radius:16px;margin:0 0 16px;overflow:hidden;background:#fff;box-shadow:0 8px 20px rgba(16,35,63,.04)}
   .finding.high{border-top:4px solid var(--high)} .finding.critical{border-top:4px solid var(--critical)}
   .finding.medium{border-top:4px solid var(--medium)} .finding.low{border-top:4px solid var(--low)}
   .finding.info{border-top:4px solid var(--info)}
-  .finding-head{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;background:#f1f5f9;border-bottom:1px solid var(--line)}
-  .finding-body{padding:12px 14px}
+  .finding-head{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;background:#f8fafc;border-bottom:1px solid var(--line)}
+  .finding-body{padding:14px 16px}
   .checklist li{list-style:none;margin-left:0}
   .checklist li::before{content:"☐ ";color:var(--accent);font-weight:700}
   .footer-note{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);font-size:8.5pt;color:var(--muted)}
-  .score-box{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:14px;background:linear-gradient(90deg,#eff6ff,#fff)}
+  .score-box{display:flex;gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(90deg,#f0fdfa,#fff)}
   .score-circle{width:84px;height:84px;border-radius:50%;border:7px solid var(--accent);display:flex;align-items:center;justify-content:center;flex-direction:column}
-  .score-circle .big{font-size:20pt;font-weight:700;color:var(--navy)}
+  .score-circle .big{font-size:20pt;font-weight:800;color:var(--navy)}
   .shot-block{margin-top:16px;padding-top:12px;border-top:2px solid var(--accent)}
   .shot-block h4{margin-bottom:8px}
   .shot-label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:9.5pt}
-  .shot{margin:0;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .shot{margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .shot-caption{padding:8px 12px;background:#f1f5f9;font-size:9pt;font-weight:600}
   .shot img,.shot-card img{display:block;width:100%;height:auto}
   .shot-name{color:var(--muted);font-weight:500}
   .shot-missing{margin-top:12px;padding:10px 12px;background:#fff7ed;border:1px dashed #fdba74;border-radius:8px;color:#9a3412;font-size:9pt;font-weight:600}
   .shot-grid{display:flex;flex-direction:column;gap:18px}
-  .shot-card{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin:0}
+  .shot-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;margin:0}
   .shot-card h3{margin:0;padding:10px 14px 0;font-size:12pt}
   .shot-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px 0}
-  .shot-type{font-size:9pt;font-weight:700;color:#12355b;background:#e2e8f0;padding:2px 8px;border-radius:4px}
+  .shot-type{font-size:9pt;font-weight:700;color:#0f4c47;background:#ccfbf1;padding:2px 8px;border-radius:999px}
   .shot-file{padding:0 14px 10px;margin:0;color:var(--muted)}
   .shot-card .shot-caption{border:0;padding:6px 14px 10px;background:transparent}
+  @media screen {
+    body{padding:0 0 40px}
+    .page-break{max-width:980px;margin:18px auto;padding:28px 32px;border-radius:20px;box-shadow:0 16px 40px rgba(16,35,63,.08);overflow-x:auto}
+    .cover{min-height:auto}
+    #finding-table table,#summary-table table{min-width:980px}
+    #finding-table td:first-child,#finding-table th{white-space:nowrap}
+    #finding-table td:nth-child(3){min-width:220px}
+  }
+  @media screen and (max-width: 720px) {
+    .cover{padding:28px 20px 24px}
+    .cover-meta,.kpi-grid,.sev-kpi-row,.chart-grid{grid-template-columns:1fr 1fr}
+    .page-break{margin:12px;padding:20px 16px;border-radius:16px}
+  }
+  @media print {
+    body{background:#fff}
+    .page-break{padding:0;box-shadow:none;border-radius:0}
+    .cover{margin:-16mm -14mm 0}
+  }
 </style>
 </head>
 <body>
 <section class="cover">
   <div>
-    <div class="logo-box">SEC</div>
-    <div style="text-transform:uppercase;letter-spacing:.18em;font-size:9pt;opacity:.8;margin-top:28px">Application Security Assessment</div>
+    <div class="logo-box">SA</div>
+    <div style="text-transform:uppercase;letter-spacing:.18em;font-size:9pt;opacity:.8;margin-top:28px">SecureAssess · Application Security</div>
     <h1>Web Security Assessment Report</h1>
     <div style="opacity:.9;margin-bottom:18px">${esc(
       meta.standard || 'OWASP WSTG / OWASP Top 10 (2021)',
@@ -728,8 +747,8 @@ function buildHtmlReport(data = {}) {
     )}</div></div>
   </div>
   <div style="border-top:1px solid rgba(255,255,255,.2);padding-top:14px;font-size:9pt;opacity:.85;display:flex;justify-content:space-between">
-    <div>Company Logo Placeholder<br/>Security Assessment Tool</div>
-    <div style="text-align:right">Document Version 1.0<br/>Authorized Use Only</div>
+    <div>SecureAssess Platform<br/>Authorized assessment report</div>
+    <div style="text-align:right">Document Version 2.0<br/>Authorized Use Only</div>
   </div>
 </section>
 

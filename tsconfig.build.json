@@ -9,6 +9,6 @@
     "sourceMap": true,
     "types": ["node"]
   },
-  "include": ["src/platform/**/*"],
+  "include": ["src/platform/**/*", "src/repository-scanner/**/*"],
   "exclude": ["node_modules", "dist", "reports", "public", "tests", "**/*.test.ts"]
 }

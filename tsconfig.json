@@ -17,6 +17,6 @@
     "moduleResolution": "node",
     "types": ["node", "vitest/globals"]
   },
-  "include": ["src/platform/**/*", "config/**/*"],
+  "include": ["src/platform/**/*", "src/repository-scanner/**/*", "config/**/*"],
   "exclude": ["node_modules", "dist", "reports", "public", "tests", "modules"]
 }
