@@ -6,6 +6,7 @@ import { compareScans } from '../core/compare';
 import { evaluateQualityGate, resolvePolicy } from '../core/qualityGate';
 import { RepoStore } from '../core/RepoStore';
 import { scoreFindings } from '../core/scores';
+import { buildStandardsCoverage, enrichFindings } from '../standards/mapFinding';
 import { tokenForRepo } from '../integrations/github/githubClient';
 import type { RepoScanRecord, RepositoryRecord, ScannerRun } from '../models/types';
 import { SastReportingEngine } from '../reporting/SastReportingEngine';
@@ -52,7 +53,7 @@ export class RepositoryScanEngine {
       const analysis = await this.runWorker(workspace, scan.commitSha, signal, onProgress);
       if (analysis.error) throw new Error(analysis.error);
 
-      const findings = analysis.findings || [];
+      const findings = enrichFindings(analysis.findings || []);
       const scanners: ScannerRun[] = analysis.scanners || [];
       const failed = scanners.filter((s) => s.status === 'failed');
       const skipped = scanners.filter((s) => s.status === 'skipped');
@@ -68,6 +69,7 @@ export class RepositoryScanEngine {
         metrics: analysis.metrics,
         languages: analysis.languages,
         ...scores,
+        standards: buildStandardsCoverage(findings),
         status: failed.length || skipped.length ? 'partial' : 'completed',
         progress: { stage: 'report', message: 'Generating reports…', percent: 82 },
       };
@@ -113,7 +115,7 @@ export class RepositoryScanEngine {
     try {
       const analysis = await this.runWorker(workspace, 'local', abort.signal, () => undefined);
       if (analysis.error) throw new Error(analysis.error);
-      const findings = analysis.findings || [];
+      const findings = enrichFindings(analysis.findings || []);
       const scores = scoreFindings(findings);
       const scan: RepoScanRecord = {
         ...this.baseRecord(scanId, { repository, trigger: 'manual' }, repository.defaultBranch, new Date().toISOString()),
@@ -124,6 +126,7 @@ export class RepositoryScanEngine {
         metrics: analysis.metrics,
         languages: analysis.languages,
         ...scores,
+        standards: buildStandardsCoverage(findings),
         status: (analysis.scanners || []).some((s: ScannerRun) => s.status !== 'ok') ? 'partial' : 'completed',
         completedAt: new Date().toISOString(),
         progress: { stage: 'done', message: 'Scan complete', percent: 100 },
@@ -160,8 +163,11 @@ export class RepositoryScanEngine {
       languages: null,
       qualityScore: null,
       securityScore: null,
+      optimizationScore: null,
       reliabilityRating: null,
       maintainabilityRating: null,
+      optimizationRating: null,
+      standards: null,
       qualityGate: null,
       comparison: null,
       files: {},

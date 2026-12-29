@@ -15,6 +15,12 @@ const EXT_LANG: Record<string, string> = {
   '.java': 'Java',
   '.cs': 'C#',
   '.go': 'Go',
+  '.c': 'C',
+  '.h': 'C',
+  '.cpp': 'C++',
+  '.cc': 'C++',
+  '.cxx': 'C++',
+  '.hpp': 'C++',
 };
 
 const SKIP_DIRS = new Set([

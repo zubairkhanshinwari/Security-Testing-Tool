@@ -2,6 +2,7 @@ import path from 'path';
 import type { FindingKind, SastConfidence, SastFinding, SastSeverity } from '../models/types';
 import { findingFingerprint, findingId } from '../core/fingerprints';
 import { redactSnippet } from '../core/pathSafety';
+import { enrichFinding } from '../standards/mapFinding';
 
 export function normalizeFinding(input: {
   scanner: string;
@@ -30,7 +31,7 @@ export function normalizeFinding(input: {
     title: input.title,
   });
   const confirmed = input.kind === 'secret' || input.confidence === 'Confirmed';
-  return {
+  return enrichFinding({
     id: findingId(fingerprint, input.startLine || 1),
     fingerprint,
     scanner: input.scanner,
@@ -53,7 +54,7 @@ export function normalizeFinding(input: {
     firstDetectedCommit: input.commitSha || null,
     status: 'open',
     reviewStatus: 'unreviewed',
-  };
+  });
 }
 
 export function relPath(rootDir: string, filePath: string): string {

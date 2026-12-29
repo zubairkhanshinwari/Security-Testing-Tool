@@ -14,8 +14,25 @@ import { registerSastRoutes } from '../../repository-scanner/api/registerSastRou
 
 const nodeRequire = createRequire(__filename);
 
+function loadEnvFile(file: string): void {
+  if (!fs.existsSync(file)) return;
+  for (const raw of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq < 1) continue;
+    const key = line.slice(0, eq).trim();
+    let value = line.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    if (process.env[key] == null || process.env[key] === '') process.env[key] = value;
+  }
+}
+
 async function main() {
   const root = process.cwd();
+  loadEnvFile(path.join(root, '.env'));
   const { config, logger, orchestrator, pluginManager, store } = await bootstrap(root);
   const app = express();
   const PORT = Number(process.env.PORT || config.app.port || 3847);

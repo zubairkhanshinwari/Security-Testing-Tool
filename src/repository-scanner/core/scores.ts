@@ -11,8 +11,10 @@ const WEIGHT: Record<SastFinding['severity'], number> = {
 export function scoreFindings(findings: SastFinding[]): {
   qualityScore: number;
   securityScore: number;
+  optimizationScore: number;
   reliabilityRating: Rating;
   maintainabilityRating: Rating;
+  optimizationRating: Rating;
 } {
   const active = findings.filter((f) => f.reviewStatus !== 'false-positive' && f.status !== 'false-positive');
   const securityFindings = active.filter(
@@ -20,17 +22,21 @@ export function scoreFindings(findings: SastFinding[]): {
   );
   const bugs = active.filter((f) => f.kind === 'bug');
   const smells = active.filter((f) => f.kind === 'code_smell');
+  const optimizations = active.filter((f) => f.kind === 'optimization');
 
   const securityScore = clamp(100 - securityFindings.reduce((sum, f) => sum + WEIGHT[f.severity], 0));
   const reliabilityScore = clamp(100 - bugs.reduce((sum, f) => sum + WEIGHT[f.severity], 0));
   const maintainabilityScore = clamp(100 - smells.reduce((sum, f) => sum + Math.max(1, WEIGHT[f.severity] / 2), 0));
-  const qualityScore = Math.round((securityScore + reliabilityScore + maintainabilityScore) / 3);
+  const optimizationScore = clamp(100 - optimizations.reduce((sum, f) => sum + Math.max(1, WEIGHT[f.severity]), 0));
+  const qualityScore = Math.round((securityScore + reliabilityScore + maintainabilityScore + optimizationScore) / 4);
 
   return {
     qualityScore,
     securityScore,
+    optimizationScore,
     reliabilityRating: ratingFromScore(reliabilityScore),
     maintainabilityRating: ratingFromScore(maintainabilityScore),
+    optimizationRating: ratingFromScore(optimizationScore),
   };
 }
 

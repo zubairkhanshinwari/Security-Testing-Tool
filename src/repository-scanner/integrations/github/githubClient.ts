@@ -3,13 +3,33 @@ import type { RepoStore } from '../../core/RepoStore';
 
 const GITHUB_API = 'https://api.github.com';
 
+export interface OauthCredentials {
+  clientId: string;
+  clientSecret: string;
+}
+
+let credentialProvider: () => OauthCredentials | null = () => {
+  const clientId = process.env.GITHUB_CLIENT_ID || '';
+  const clientSecret = process.env.GITHUB_CLIENT_SECRET || '';
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+};
+
+export function setOauthCredentialProvider(provider: () => OauthCredentials | null): void {
+  credentialProvider = provider;
+}
+
+export function getOauthCredentials(): OauthCredentials | null {
+  return credentialProvider();
+}
+
 export function oauthConfigured(): boolean {
-  return Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
+  return Boolean(getOauthCredentials());
 }
 
 export function buildAuthorizeUrl(redirectUri: string, state: string): string {
+  const creds = getOauthCredentials();
   const params = new URLSearchParams({
-    client_id: process.env.GITHUB_CLIENT_ID || '',
+    client_id: creds?.clientId || '',
     redirect_uri: redirectUri,
     scope: 'read:user repo',
     state,
@@ -23,8 +43,8 @@ export async function exchangeCode(code: string, redirectUri: string): Promise<{
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      client_id: process.env.GITHUB_CLIENT_ID,
-      client_secret: process.env.GITHUB_CLIENT_SECRET,
+      client_id: getOauthCredentials()?.clientId,
+      client_secret: getOauthCredentials()?.clientSecret,
       code,
       redirect_uri: redirectUri,
     }),

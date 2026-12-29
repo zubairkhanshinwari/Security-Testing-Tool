@@ -14,9 +14,12 @@ import {
   listAccessibleRepos,
   listBranches,
   oauthConfigured,
+  setOauthCredentialProvider,
 } from '../integrations/github/githubClient';
 import { parseGithubEvent, shouldScanPullRequest, verifyGithubSignature } from '../integrations/github/webhook';
 import type { QualityGatePolicy, RepositoryRecord } from '../models/types';
+import { STANDARDS_CATALOG } from '../standards/catalog';
+import { buildStandardsCoverage, enrichFindings } from '../standards/mapFinding';
 
 const oauthStates = new Map<string, number>();
 
@@ -32,6 +35,13 @@ export function registerSastRoutes(
 ): void {
   const { store, jobs, engine, logger, port } = deps;
 
+  setOauthCredentialProvider(() => {
+    if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+      return { clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET };
+    }
+    return store.getOauthApp();
+  });
+
   app.get('/api/sast/health', (_req, res) => {
     res.json({
       ok: true,
@@ -46,10 +56,20 @@ export function registerSastRoutes(
     res.json(store.githubPublic());
   });
 
+  app.post('/api/sast/github/oauth-app', (req, res) => {
+    const clientId = String(req.body?.clientId || '').trim();
+    const clientSecret = String(req.body?.clientSecret || '').trim();
+    if (!clientId || !clientSecret) {
+      return res.status(400).json({ error: 'GitHub Client ID and Client Secret are required.' });
+    }
+    store.saveOauthApp(clientId, clientSecret);
+    res.json({ ok: true, ...store.githubPublic() });
+  });
+
   app.get('/api/sast/github/connect', (req, res) => {
     if (!oauthConfigured()) {
       return res.status(400).json({
-        error: 'GitHub OAuth is not configured. Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET.',
+        error: 'GitHub OAuth is not configured. Save a GitHub OAuth App Client ID and Client Secret first.',
       });
     }
     const state = createOauthState();
@@ -228,6 +248,14 @@ export function registerSastRoutes(
     res.json(publicScan(scan));
   });
 
+  app.get('/api/sast/standards', (_req, res) => {
+    res.json({
+      frameworks: STANDARDS_CATALOG,
+      disclaimer:
+        'SecureAssess maps static-analysis findings to these standards. This is not a certification or a complete audit of every control.',
+    });
+  });
+
   app.get('/api/sast/quality-gate', (_req, res) => {
     res.json(store.getQualityGate());
   });
@@ -396,7 +424,13 @@ function enqueueScan(opts: {
 }
 
 function publicScan(scan: ReturnType<RepoStore['getScan']>) {
-  return scan;
+  if (!scan) return scan;
+  const findings = enrichFindings(scan.findings || []);
+  return {
+    ...scan,
+    findings,
+    standards: scan.standards || (findings.length ? buildStandardsCoverage(findings) : null),
+  };
 }
 
 function redirectUriFor(req: Request, port: number): string {

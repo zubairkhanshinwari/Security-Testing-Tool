@@ -12,6 +12,7 @@ import {
   runTrivy,
 } from '../scanners/externalScanners';
 import type { ScannerRun, SastFinding } from '../models/types';
+import { enrichFindings } from '../standards/mapFinding';
 
 async function main() {
   const inputPath = process.argv[2];
@@ -35,7 +36,7 @@ async function main() {
   findings.push(...builtinFindings);
   scanners.push({
     name: 'builtin',
-    version: '1.0.0',
+    version: '1.1.0',
     status: 'ok',
     findings: builtinFindings.length,
     durationMs: Date.now() - builtinStarted,
@@ -60,7 +61,7 @@ async function main() {
     languages,
     metrics,
     scanners,
-    findings: dedupeFindings(findings),
+    findings: enrichFindings(dedupeFindings(findings)),
     durationMs: Date.now() - started,
   };
   fs.writeFileSync(outputPath, JSON.stringify(output), 'utf8');

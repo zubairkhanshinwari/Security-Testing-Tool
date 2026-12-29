@@ -96,9 +96,22 @@ export class SastReportingEngine {
   }
 
   toCsv(findings: SastFinding[]): string {
-    const header = ['id', 'scanner', 'ruleId', 'severity', 'kind', 'file', 'line', 'title', 'reviewStatus'];
+    const header = ['id', 'scanner', 'ruleId', 'severity', 'kind', 'file', 'line', 'title', 'cwe', 'owasp', 'standards', 'reviewStatus'];
     const rows = findings.map((f) =>
-      [f.id, f.scanner, f.ruleId, f.severity, f.kind, csv(f.filePath), f.startLine, csv(f.title), f.reviewStatus].join(','),
+      [
+        f.id,
+        f.scanner,
+        f.ruleId,
+        f.severity,
+        f.kind,
+        csv(f.filePath),
+        f.startLine,
+        csv(f.title),
+        csv((f.cwe || []).join(' ')),
+        csv((f.owasp || []).join(' ')),
+        csv((f.standards || []).map((s) => `${s.framework}:${s.control}`).join(' ')),
+        f.reviewStatus,
+      ].join(','),
     );
     return [header.join(','), ...rows].join('\n');
   }
@@ -126,7 +139,7 @@ export class SastReportingEngine {
           <td>${esc(f.kind)}</td>
           <td>${esc(f.scanner)}</td>
           <td class="mono">${esc(f.filePath)}:${f.startLine}</td>
-          <td>${esc(f.title)}<div class="muted">${esc(f.snippet || '')}</div></td>
+          <td>${esc(f.title)}<div class="muted">${esc((f.cwe || []).join(', '))} ${esc((f.owasp || []).join(', '))}</div><div class="muted">${esc(f.snippet || '')}</div></td>
           <td>${f.confirmed ? 'Confirmed' : f.hotspot ? 'Hotspot' : 'Potential'}</td>
         </tr>`,
       )
@@ -147,7 +160,7 @@ export class SastReportingEngine {
   .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin:0 0 16px;box-shadow:0 16px 40px rgba(16,35,63,.08)}
   h2{margin:0 0 12px;font-size:20px}
   h2:after{content:"";display:block;width:48px;height:3px;background:var(--teal);border-radius:99px;margin-top:8px}
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
   .kpi{border:1px solid var(--line);border-radius:14px;padding:14px;background:#f8fafc}
   .kpi b{display:block;font-size:26px}
   .kpi span{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
@@ -187,6 +200,7 @@ export class SastReportingEngine {
       <div class="kpis">
         <div class="kpi"><b>${scan.qualityScore ?? '—'}</b><span>Quality score</span></div>
         <div class="kpi"><b>${scan.securityScore ?? '—'}</b><span>Security score</span></div>
+        <div class="kpi"><b>${scan.optimizationScore ?? '—'}</b><span>Optimization</span></div>
         <div class="kpi"><b>${esc(scan.reliabilityRating || '—')}</b><span>Reliability</span></div>
         <div class="kpi"><b>${esc(scan.maintainabilityRating || '—')}</b><span>Maintainability</span></div>
       </div>
@@ -207,6 +221,17 @@ export class SastReportingEngine {
     <section class="card">
       <h2>Metrics</h2>
       <p>Files ${scan.metrics?.files ?? '—'} · LOC ${scan.metrics?.linesOfCode ?? '—'} · Functions ${scan.metrics?.functions ?? '—'} · Complexity ${scan.metrics?.cyclomaticComplexity ?? '—'} · Duplication ${scan.metrics?.duplicationPercent ?? 'unavailable'} · Coverage ${scan.metrics?.coveragePercent ?? 'unavailable'}</p>
+    </section>
+    <section class="card">
+      <h2>Standards coverage</h2>
+      <p class="muted">${esc(scan.standards?.disclaimer || 'Rescan to map findings to OWASP, CWE, ASVS, ISO, NIST, PCI DSS, and related standards.')}</p>
+      <div class="table-wrap"><table><thead><tr><th>Standard</th><th>Version</th><th>Domain</th><th>Mapped findings</th><th>Controls</th></tr></thead><tbody>${
+        (scan.standards?.frameworks || [])
+          .map(
+            (f) => `<tr><td>${esc(f.name)}</td><td>${esc(f.version)}</td><td>${esc(f.domain)}</td><td>${f.findings}</td><td>${esc((f.controls || []).slice(0, 8).join(', ') || '—')}</td></tr>`,
+          )
+          .join('') || '<tr><td colspan="5">No standards mapping on this scan.</td></tr>'
+      }</tbody></table></div>
     </section>
     <section class="card">
       <h2>9–14. Finding details</h2>

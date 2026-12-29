@@ -18,6 +18,11 @@ interface GithubSecretState {
   tokenEnc: string | null;
 }
 
+interface OauthAppState {
+  clientId: string;
+  clientSecretEnc: string;
+}
+
 export class RepoStore {
   readonly dataDir: string;
   readonly scansDir: string;
@@ -36,6 +41,7 @@ export class RepoStore {
     this.vault = new TokenVault(dataDir);
     this.ensure('repos.json', []);
     this.ensure('github.json', { login: null, scopes: [], tokenEnc: null });
+    this.ensure('oauth-app.json', { clientId: '', clientSecretEnc: '' });
     this.ensure('quality-gate.json', DEFAULT_QUALITY_GATE);
     this.ensure('webhook-deliveries.json', []);
   }
@@ -189,13 +195,34 @@ export class RepoStore {
     }
   }
 
+  saveOauthApp(clientId: string, clientSecret: string): void {
+    this.write('oauth-app.json', {
+      clientId: clientId.trim(),
+      clientSecretEnc: this.vault.encrypt(clientSecret.trim()),
+    });
+  }
+
+  getOauthApp(): { clientId: string; clientSecret: string } | null {
+    const state = this.read<OauthAppState>('oauth-app.json', { clientId: '', clientSecretEnc: '' });
+    if (!state.clientId || !state.clientSecretEnc) return null;
+    try {
+      return { clientId: state.clientId, clientSecret: this.vault.decrypt(state.clientSecretEnc) };
+    } catch {
+      return null;
+    }
+  }
+
   githubPublic(): GithubConnectionPublic {
     const state = this.read<GithubSecretState>('github.json', { login: null, scopes: [], tokenEnc: null });
+    const envConfigured = Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
+    const saved = this.getOauthApp();
     return {
       connected: Boolean(state.tokenEnc),
       login: state.login,
       scopes: state.scopes || [],
-      oauthConfigured: Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),
+      oauthConfigured: envConfigured || Boolean(saved),
+      oauthClientId: envConfigured ? process.env.GITHUB_CLIENT_ID || null : saved?.clientId || null,
+      oauthSource: envConfigured ? 'environment' : saved ? 'saved' : null,
     };
   }
 

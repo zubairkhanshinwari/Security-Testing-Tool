@@ -1,6 +1,6 @@
 export type SastSeverity = 'Critical' | 'High' | 'Medium' | 'Low' | 'Informational';
 export type SastConfidence = 'Confirmed' | 'High' | 'Medium' | 'Low';
-export type FindingKind = 'vulnerability' | 'hotspot' | 'bug' | 'code_smell' | 'secret' | 'dependency';
+export type FindingKind = 'vulnerability' | 'hotspot' | 'bug' | 'code_smell' | 'secret' | 'dependency' | 'optimization';
 export type ReviewStatus = 'unreviewed' | 'confirmed' | 'false-positive' | 'accepted-risk';
 export type FindingLifecycle = 'open' | 'fixed' | 'false-positive';
 export type QualityGateStatus = 'PASSED' | 'FAILED' | 'WARNING' | 'NOT CONFIGURED';
@@ -26,6 +26,7 @@ export interface SastFinding {
   snippet: string;
   cwe: string[];
   owasp: string[];
+  standards?: Array<{ framework: string; control: string; title: string }>;
   remediation: string;
   references: string[];
   firstDetectedCommit: string | null;
@@ -135,8 +136,25 @@ export interface RepoScanRecord {
   languages: LanguageDetection | null;
   qualityScore: number | null;
   securityScore: number | null;
+  optimizationScore?: number | null;
   reliabilityRating: Rating | null;
   maintainabilityRating: Rating | null;
+  optimizationRating?: Rating | null;
+  standards?: {
+    generatedAt: string;
+    disclaimer: string;
+    frameworks: Array<{
+      id: string;
+      name: string;
+      version: string;
+      domain: string;
+      url: string;
+      summary: string;
+      findings: number;
+      controls: string[];
+      status: 'findings' | 'no-mapped-findings';
+    }>;
+  } | null;
   qualityGate: QualityGateResult | null;
   comparison: ScanComparison | null;
   files: Record<string, string>;
@@ -149,4 +167,6 @@ export interface GithubConnectionPublic {
   login: string | null;
   scopes: string[];
   oauthConfigured: boolean;
+  oauthClientId?: string | null;
+  oauthSource?: 'environment' | 'saved' | null;
 }

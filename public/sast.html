@@ -95,6 +95,9 @@
     }
     button.secondary, .btn.secondary { background: #e8eef5; color: var(--ink); }
     button.danger { background: #fee2e2; color: var(--danger); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .setup { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #f8fafc; }
+    .setup code { font-size: 0.82rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -112,7 +115,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .bar { height: 8px; background: #dbe7ee; border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .bar > span { display: block; height: 100%; width: 0; background: var(--teal); }
-    .error { display: none; margin-top: 12px; color: var(--danger); font-weight: 700; }
+    .error { display: none; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; color: var(--danger); font-weight: 700; scroll-margin-top: 92px; }
     .error.show { display: block; }
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #e8eef5; font-size: 0.75rem; font-weight: 800; }
     .pill.fail { background: #fee2e2; color: var(--danger); }
@@ -153,19 +156,20 @@
       <div class="nav-group">Analysis</div>
       <a href="#/quality" data-view="quality"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Code Quality Dashboard</a>
       <a href="#/findings" data-view="findings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/></svg>Security Findings</a>
+      <a href="#/standards" data-view="standards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Standards Coverage</a>
       <a href="#/deps" data-view="deps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/></svg>Dependency Analysis</a>
       <div class="nav-group">Governance</div>
       <a href="#/gate" data-view="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>Quality Gate Settings</a>
       <a href="#/reports" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Report Downloads</a>
     </aside>
     <main class="panel">
+      <div id="errorBox" class="error" role="alert"></div>
       <div id="view"></div>
       <div id="statusBox" class="status" role="status" aria-live="polite">
         <div><span class="spinner" id="spinner"></span><strong id="stageText">RUNNING</strong></div>
         <div id="msgText" class="muted">Scan in progress…</div>
         <div class="bar"><span id="bar"></span></div>
       </div>
-      <div id="errorBox" class="error"></div>
     </main>
   </div>
 
@@ -176,9 +180,13 @@
     let pollTimer = null;
     let currentScanId = localStorage.getItem('secureassess.sast.activeScan') || '';
 
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
     function showError(msg) {
       errorBox.textContent = msg || '';
       errorBox.classList.toggle('show', Boolean(msg));
+      if (msg) errorBox.scrollIntoView({ block: 'nearest' });
     }
     function setLoading(active, progress) {
       statusBox.classList.toggle('show', !!active);
@@ -195,7 +203,7 @@
       if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
       return data;
     }
-    function route() {
+    async function route() {
       const hash = location.hash.replace(/^#\/?/, '') || 'overview';
       const [view, id] = hash.split('?')[0].split('/');
       document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === view || (view === 'repo' && a.dataset.view === 'repos') || (view === 'scan' && a.dataset.view === 'history')));
@@ -209,11 +217,16 @@
         scan: () => renderScan(id),
         quality: renderQuality,
         findings: renderFindings,
+        standards: renderStandards,
         deps: renderDeps,
         gate: renderGate,
         reports: renderReports,
       };
-      (renderers[view] || renderOverview)();
+      try {
+        await (renderers[view] || renderOverview)();
+      } catch (err) {
+        showError(err.message || 'Unable to load this page.');
+      }
     }
 
     async function renderOverview() {
@@ -240,25 +253,58 @@
       if (status.connected) {
         try { remote = await api('/api/sast/github/repos'); } catch (err) { showError(err.message); }
       }
+      const callbackUrl = location.origin + '/api/sast/github/callback';
       viewEl.innerHTML = `
         <h1>Connect GitHub</h1>
         <p class="muted">OAuth only. SecureAssess never stores GitHub passwords and never returns access tokens to the browser.</p>
         <p>Status: <strong>${status.connected ? 'Connected as ' + status.login : 'Not connected'}</strong></p>
-        <p class="muted">${status.oauthConfigured ? 'OAuth app is configured.' : 'Set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to enable OAuth. Public repositories can still be added by URL.'}</p>
+        <p class="muted">${status.oauthConfigured ? 'OAuth app is configured' + (status.oauthClientId ? ' (' + esc(status.oauthClientId) + ')' : '') + '.' : 'GitHub OAuth is not configured yet. Save a GitHub OAuth App below, then connect.'}</p>
         <div class="row">
-          <button id="connectBtn" ${status.oauthConfigured ? '' : 'disabled'}>Connect GitHub account</button>
+          <button id="connectBtn">Connect GitHub account</button>
           <button class="secondary" id="disconnectBtn">Disconnect</button>
+        </div>
+        <div class="setup">
+          <h2>GitHub OAuth App</h2>
+          <p class="muted">Create an OAuth App at GitHub, set the callback URL to <code>${callbackUrl}</code>, then save the Client ID and Client Secret here. Public repositories can still be added by URL.</p>
+          <label>Client ID</label>
+          <input id="oauthClientId" value="${esc(status.oauthClientId || '')}" autocomplete="off" />
+          <label>Client Secret</label>
+          <input id="oauthClientSecret" type="password" placeholder="${status.oauthConfigured ? 'Saved. Enter a new secret to replace it.' : 'GitHub Client Secret'}" autocomplete="off" />
+          <div class="row" style="margin-top:12px"><button id="saveOauthBtn" class="secondary">Save OAuth App</button></div>
         </div>
         <h2 style="margin-top:22px">Accessible repositories</h2>
         <table><thead><tr><th>Repository</th><th>Visibility</th><th></th></tr></thead>
         <tbody>${(remote.repos || []).map((r) => `<tr><td>${r.fullName}</td><td>${r.private ? 'Private' : 'Public'}</td><td><button data-url="${r.url}">Add</button></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Connect GitHub to list repositories.</td></tr>'}</tbody></table>`;
+      document.getElementById('saveOauthBtn').onclick = async () => {
+        try {
+          showError('');
+          await api('/api/sast/github/oauth-app', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              clientId: document.getElementById('oauthClientId').value,
+              clientSecret: document.getElementById('oauthClientSecret').value,
+            }),
+          });
+          await renderConnect();
+        } catch (err) { showError(err.message); }
+      };
       document.getElementById('connectBtn').onclick = async () => {
-        const data = await api('/api/sast/github/connect');
-        location.href = data.url;
+        try {
+          showError('');
+          if (!status.oauthConfigured) {
+            throw new Error('Save a GitHub OAuth App Client ID and Client Secret before connecting.');
+          }
+          const data = await api('/api/sast/github/connect');
+          if (!data.url) throw new Error('GitHub did not return an authorization URL.');
+          location.href = data.url;
+        } catch (err) { showError(err.message); }
       };
       document.getElementById('disconnectBtn').onclick = async () => {
-        await api('/api/sast/github/disconnect', { method: 'POST' });
-        renderConnect();
+        try {
+          await api('/api/sast/github/disconnect', { method: 'POST' });
+          await renderConnect();
+        } catch (err) { showError(err.message); }
       };
       viewEl.querySelectorAll('button[data-url]').forEach((btn) => {
         btn.onclick = async () => {
@@ -362,8 +408,14 @@
         <div class="kpis">
           <div class="kpi"><b>${scan.qualityScore ?? '—'}</b>Quality</div>
           <div class="kpi"><b>${scan.securityScore ?? '—'}</b>Security</div>
+          <div class="kpi"><b>${scan.optimizationScore ?? '—'}</b>Optimization</div>
           <div class="kpi"><b>${scan.reliabilityRating ?? '—'}</b>Reliability</div>
+        </div>
+        <div class="kpis">
           <div class="kpi"><b>${scan.maintainabilityRating ?? '—'}</b>Maintainability</div>
+          <div class="kpi"><b>${scan.optimizationRating ?? '—'}</b>Optimization rating</div>
+          <div class="kpi"><b>${(scan.standards?.frameworks || []).filter((f) => f.findings).length || '—'}</b>Standards with findings</div>
+          <div class="kpi"><b>${(scan.standards?.frameworks || []).length || '—'}</b>Standards mapped</div>
         </div>
         <p>Commit author: ${scan.commitAuthor || '—'} · ${scan.commitMessage || ''}</p>
         <p>Languages: ${(scan.languages?.languages || []).join(', ') || '—'}</p>
@@ -390,7 +442,7 @@
           <div class="kpi"><b>${latest.metrics?.cyclomaticComplexity ?? '—'}</b>Complexity</div>
           <div class="kpi"><b>${latest.metrics?.coveragePercent ?? 'n/a'}</b>Coverage</div>
         </div>
-        <p>Latest scan ${latest.repositoryName} · reliability ${latest.reliabilityRating || '—'} · maintainability ${latest.maintainabilityRating || '—'}</p>
+        <p>Latest scan ${latest.repositoryName} · quality ${latest.qualityScore ?? '—'} · security ${latest.securityScore ?? '—'} · optimization ${latest.optimizationScore ?? '—'} · reliability ${latest.reliabilityRating || '—'} · maintainability ${latest.maintainabilityRating || '—'}</p>
         <p class="muted">Coverage is shown only when a coverage report exists in the repository.</p>` : '<p class="muted">No scans yet.</p>'}`;
     }
 
@@ -399,9 +451,27 @@
       const latest = data.scans.find((s) => (s.findings || []).length) || data.scans[0];
       const findings = (latest?.findings || []).filter((f) => ['vulnerability', 'hotspot', 'secret'].includes(f.kind));
       viewEl.innerHTML = `<h1>Security Findings</h1>
-        <p class="muted">Confirmed issues, potential issues, and unreviewed hotspots are labeled separately.</p>
+        <p class="muted">Confirmed issues, potential issues, and unreviewed hotspots are labeled separately. Findings are mapped to OWASP Top 10 2025, ASVS 5.0, and CWE Top 25 2026.</p>
         ${latest ? findingsTable(findings, latest.id) : '<p class="muted">No scans yet.</p>'}`;
       if (latest) bindReview(latest.id);
+    }
+
+    async function renderStandards() {
+      const catalog = await api('/api/sast/standards');
+      const data = await api('/api/sast/scans');
+      const latest = data.scans[0];
+      const coverage = latest?.standards?.frameworks || catalog.frameworks.map((f) => ({ ...f, findings: 0, controls: [], status: 'no-mapped-findings' }));
+      viewEl.innerHTML = `<h1>Standards Coverage</h1>
+        <p class="muted">${catalog.disclaimer}</p>
+        <p>${latest ? (latest.standards ? `Latest scan: ${esc(latest.repositoryName)} · ${esc(latest.commitSha || '')}` : `Latest scan ${esc(latest.repositoryName)} does not include standards mapping yet. Run a new scan to populate finding counts.`) : 'No scan yet. The catalog below is the standards set used by the SAST scanner.'}</p>
+        <table><thead><tr><th>Standard</th><th>Version</th><th>Domain</th><th>Mapped findings</th><th>Controls</th></tr></thead>
+        <tbody>${coverage.map((f) => `<tr>
+          <td><a href="${esc(f.url)}" target="_blank" rel="noreferrer">${esc(f.name)}</a><div class="muted">${esc(f.summary || '')}</div></td>
+          <td>${esc(f.version)}</td>
+          <td>${esc(f.domain)}</td>
+          <td>${f.findings ?? '—'}</td>
+          <td>${esc((f.controls || []).slice(0, 8).join(', ') || '—')}</td>
+        </tr>`).join('')}</tbody></table>`;
     }
 
     async function renderDeps() {
@@ -472,10 +542,10 @@
     function findingsTable(findings, scanId) {
       return `<table><thead><tr><th>Severity</th><th>Class</th><th>Location</th><th>Title</th><th>Review</th></tr></thead>
         <tbody>${(findings || []).map((f) => `<tr>
-          <td>${f.severity}</td>
+          <td>${esc(f.severity)}</td>
           <td>${f.confirmed ? 'Confirmed' : f.hotspot ? 'Hotspot' : 'Potential'}</td>
-          <td>${f.filePath}:${f.startLine}</td>
-          <td>${f.title}<div class="muted">${f.snippet || ''}</div></td>
+          <td>${esc(f.filePath)}:${esc(f.startLine)}</td>
+          <td>${esc(f.title)}<div class="muted">${esc((f.cwe || []).join(', '))} ${esc((f.owasp || []).join(', '))}</div><div class="muted">${esc(f.snippet || '')}</div></td>
           <td><select data-finding="${f.id}" data-scan="${scanId}">
             ${['unreviewed', 'confirmed', 'false-positive', 'accepted-risk'].map((s) => `<option ${f.reviewStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
           </select></td>
